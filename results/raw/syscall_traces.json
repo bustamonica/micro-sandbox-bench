@@ -1,0 +1,1504 @@
+{
+  "generated_utc": "2026-12-09T00:08:39Z",
+  "profiles": [
+    {
+      "driver": "native",
+      "command": "/usr/bin/python3 /agent/micro-sandbox-bench/workloads/python_compute.py",
+      "wall_ms": 42.057197,
+      "total_calls": 989,
+      "total_seconds": 0.001698,
+      "top_syscalls": [
+        {
+          "syscall": "newfstatat",
+          "pct_time": 26.38,
+          "seconds": 0.000448,
+          "usec_per_call": 2,
+          "calls": 224,
+          "errors": 33
+        },
+        {
+          "syscall": "read",
+          "pct_time": 17.84,
+          "seconds": 0.000303,
+          "usec_per_call": 2,
+          "calls": 106,
+          "errors": 0
+        },
+        {
+          "syscall": "openat",
+          "pct_time": 10.31,
+          "seconds": 0.000175,
+          "usec_per_call": 2,
+          "calls": 80,
+          "errors": 6
+        },
+        {
+          "syscall": "fstat",
+          "pct_time": 9.19,
+          "seconds": 0.000156,
+          "usec_per_call": 1,
+          "calls": 120,
+          "errors": 0
+        },
+        {
+          "syscall": "lseek",
+          "pct_time": 7.6,
+          "seconds": 0.000129,
+          "usec_per_call": 1,
+          "calls": 99,
+          "errors": 0
+        },
+        {
+          "syscall": "getdents64",
+          "pct_time": 7.01,
+          "seconds": 0.000119,
+          "usec_per_call": 5,
+          "calls": 22,
+          "errors": 0
+        },
+        {
+          "syscall": "close",
+          "pct_time": 5.83,
+          "seconds": 0.000099,
+          "usec_per_call": 1,
+          "calls": 74,
+          "errors": 0
+        },
+        {
+          "syscall": "ioctl",
+          "pct_time": 3.95,
+          "seconds": 0.000067,
+          "usec_per_call": 1,
+          "calls": 51,
+          "errors": 50
+        },
+        {
+          "syscall": "mmap",
+          "pct_time": 3.89,
+          "seconds": 0.000066,
+          "usec_per_call": 1,
+          "calls": 60,
+          "errors": 0
+        },
+        {
+          "syscall": "brk",
+          "pct_time": 2.53,
+          "seconds": 0.000043,
+          "usec_per_call": 2,
+          "calls": 15,
+          "errors": 0
+        },
+        {
+          "syscall": "getrandom",
+          "pct_time": 0.94,
+          "seconds": 0.000016,
+          "usec_per_call": 4,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "write",
+          "pct_time": 0.88,
+          "seconds": 0.000015,
+          "usec_per_call": 7,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "munmap",
+          "pct_time": 0.88,
+          "seconds": 0.000015,
+          "usec_per_call": 3,
+          "calls": 5,
+          "errors": 0
+        },
+        {
+          "syscall": "mprotect",
+          "pct_time": 0.77,
+          "seconds": 0.000013,
+          "usec_per_call": 1,
+          "calls": 13,
+          "errors": 0
+        },
+        {
+          "syscall": "unlink",
+          "pct_time": 0.71,
+          "seconds": 0.000012,
+          "usec_per_call": 12,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getpid",
+          "pct_time": 0.41,
+          "seconds": 0.000007,
+          "usec_per_call": 3,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "readlink",
+          "pct_time": 0.41,
+          "seconds": 0.000007,
+          "usec_per_call": 1,
+          "calls": 7,
+          "errors": 6
+        },
+        {
+          "syscall": "rt_sigaction",
+          "pct_time": 0.12,
+          "seconds": 0.000002,
+          "usec_per_call": 0,
+          "calls": 66,
+          "errors": 0
+        },
+        {
+          "syscall": "uname",
+          "pct_time": 0.12,
+          "seconds": 0.000002,
+          "usec_per_call": 2,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "fcntl",
+          "pct_time": 0.12,
+          "seconds": 0.000002,
+          "usec_per_call": 0,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "gettid",
+          "pct_time": 0.12,
+          "seconds": 0.000002,
+          "usec_per_call": 1,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "pread64",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "access",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 1
+        },
+        {
+          "syscall": "execve",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getuid",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getgid",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "geteuid",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getegid",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "arch_prctl",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "futex",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 18,
+          "errors": 0
+        },
+        {
+          "syscall": "set_tid_address",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "set_robust_list",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "prlimit64",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "rseq",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "driver": "bwrap",
+      "command": "bwrap --unshare-all --hostname sbx-trace --die-with-parent --cap-drop ALL --proc /proc --dev /dev --tmpfs /tmp --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /lib64 /lib64 --ro-bind /bin /bin --ro-bind /agent/micro-sandbox-bench/workloads/python_compute.py /tmp/w.py -- /usr/bin/python3 /tmp/w.py",
+      "wall_ms": 61.556461,
+      "total_calls": 1643,
+      "total_seconds": 0.024427,
+      "top_syscalls": [
+        {
+          "syscall": "wait4",
+          "pct_time": 68.71,
+          "seconds": 0.016783,
+          "usec_per_call": 5594,
+          "calls": 3,
+          "errors": 2
+        },
+        {
+          "syscall": "read",
+          "pct_time": 17.38,
+          "seconds": 0.004246,
+          "usec_per_call": 12,
+          "calls": 340,
+          "errors": 0
+        },
+        {
+          "syscall": "newfstatat",
+          "pct_time": 2.51,
+          "seconds": 0.000612,
+          "usec_per_call": 2,
+          "calls": 259,
+          "errors": 46
+        },
+        {
+          "syscall": "clone",
+          "pct_time": 1.37,
+          "seconds": 0.000335,
+          "usec_per_call": 167,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "openat",
+          "pct_time": 1.11,
+          "seconds": 0.000272,
+          "usec_per_call": 2,
+          "calls": 121,
+          "errors": 12
+        },
+        {
+          "syscall": "umount2",
+          "pct_time": 0.98,
+          "seconds": 0.00024,
+          "usec_per_call": 120,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "getdents64",
+          "pct_time": 0.98,
+          "seconds": 0.000239,
+          "usec_per_call": 9,
+          "calls": 26,
+          "errors": 0
+        },
+        {
+          "syscall": "close",
+          "pct_time": 0.84,
+          "seconds": 0.000204,
+          "usec_per_call": 1,
+          "calls": 122,
+          "errors": 0
+        },
+        {
+          "syscall": "fstat",
+          "pct_time": 0.84,
+          "seconds": 0.000204,
+          "usec_per_call": 1,
+          "calls": 118,
+          "errors": 0
+        },
+        {
+          "syscall": "mount",
+          "pct_time": 0.81,
+          "seconds": 0.000197,
+          "usec_per_call": 6,
+          "calls": 30,
+          "errors": 0
+        },
+        {
+          "syscall": "lseek",
+          "pct_time": 0.72,
+          "seconds": 0.000176,
+          "usec_per_call": 1,
+          "calls": 96,
+          "errors": 0
+        },
+        {
+          "syscall": "rt_sigaction",
+          "pct_time": 0.62,
+          "seconds": 0.000152,
+          "usec_per_call": 2,
+          "calls": 66,
+          "errors": 0
+        },
+        {
+          "syscall": "prctl",
+          "pct_time": 0.44,
+          "seconds": 0.000107,
+          "usec_per_call": 1,
+          "calls": 94,
+          "errors": 4
+        },
+        {
+          "syscall": "ioctl",
+          "pct_time": 0.4,
+          "seconds": 0.000098,
+          "usec_per_call": 1,
+          "calls": 52,
+          "errors": 50
+        },
+        {
+          "syscall": "readlink",
+          "pct_time": 0.39,
+          "seconds": 0.000095,
+          "usec_per_call": 1,
+          "calls": 59,
+          "errors": 44
+        },
+        {
+          "syscall": "mmap",
+          "pct_time": 0.37,
+          "seconds": 0.000091,
+          "usec_per_call": 1,
+          "calls": 77,
+          "errors": 0
+        },
+        {
+          "syscall": "pivot_root",
+          "pct_time": 0.35,
+          "seconds": 0.000085,
+          "usec_per_call": 42,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "brk",
+          "pct_time": 0.24,
+          "seconds": 0.000059,
+          "usec_per_call": 3,
+          "calls": 19,
+          "errors": 0
+        },
+        {
+          "syscall": "mkdir",
+          "pct_time": 0.16,
+          "seconds": 0.000039,
+          "usec_per_call": 3,
+          "calls": 11,
+          "errors": 0
+        },
+        {
+          "syscall": "futex",
+          "pct_time": 0.13,
+          "seconds": 0.000031,
+          "usec_per_call": 2,
+          "calls": 15,
+          "errors": 0
+        },
+        {
+          "syscall": "creat",
+          "pct_time": 0.1,
+          "seconds": 0.000025,
+          "usec_per_call": 3,
+          "calls": 7,
+          "errors": 0
+        },
+        {
+          "syscall": "mprotect",
+          "pct_time": 0.09,
+          "seconds": 0.000021,
+          "usec_per_call": 1,
+          "calls": 19,
+          "errors": 0
+        },
+        {
+          "syscall": "access",
+          "pct_time": 0.08,
+          "seconds": 0.000019,
+          "usec_per_call": 2,
+          "calls": 7,
+          "errors": 7
+        },
+        {
+          "syscall": "chdir",
+          "pct_time": 0.07,
+          "seconds": 0.000017,
+          "usec_per_call": 2,
+          "calls": 6,
+          "errors": 2
+        },
+        {
+          "syscall": "unshare",
+          "pct_time": 0.06,
+          "seconds": 0.000015,
+          "usec_per_call": 15,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "symlink",
+          "pct_time": 0.06,
+          "seconds": 0.000014,
+          "usec_per_call": 2,
+          "calls": 6,
+          "errors": 0
+        },
+        {
+          "syscall": "fcntl",
+          "pct_time": 0.05,
+          "seconds": 0.000013,
+          "usec_per_call": 1,
+          "calls": 8,
+          "errors": 0
+        },
+        {
+          "syscall": "write",
+          "pct_time": 0.05,
+          "seconds": 0.000011,
+          "usec_per_call": 1,
+          "calls": 9,
+          "errors": 0
+        },
+        {
+          "syscall": "capset",
+          "pct_time": 0.02,
+          "seconds": 0.000006,
+          "usec_per_call": 2,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "sethostname",
+          "pct_time": 0.02,
+          "seconds": 0.000005,
+          "usec_per_call": 5,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getegid",
+          "pct_time": 0.01,
+          "seconds": 0.000003,
+          "usec_per_call": 3,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "gettid",
+          "pct_time": 0.01,
+          "seconds": 0.000003,
+          "usec_per_call": 1,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "fchdir",
+          "pct_time": 0.01,
+          "seconds": 0.000002,
+          "usec_per_call": 2,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "umask",
+          "pct_time": 0.01,
+          "seconds": 0.000002,
+          "usec_per_call": 1,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "getuid",
+          "pct_time": 0.01,
+          "seconds": 0.000002,
+          "usec_per_call": 0,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "getgid",
+          "pct_time": 0.01,
+          "seconds": 0.000002,
+          "usec_per_call": 1,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "geteuid",
+          "pct_time": 0.01,
+          "seconds": 0.000002,
+          "usec_per_call": 1,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "poll",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "munmap",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "rt_sigprocmask",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "pread64",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "getpid",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 7,
+          "errors": 0
+        },
+        {
+          "syscall": "socket",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "sendto",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "recvfrom",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "bind",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "execve",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "uname",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "unlink",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "capget",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "statfs",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "arch_prctl",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "set_tid_address",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "set_robust_list",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "signalfd4",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "eventfd2",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "prlimit64",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "getrandom",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 5,
+          "errors": 0
+        },
+        {
+          "syscall": "rseq",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 2,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "driver": "gvisor-systrap",
+      "command": "runsc --rootless --platform=systrap --network=none --overlay2=all:self do /usr/bin/python3 /agent/micro-sandbox-bench/workloads/python_compute.py",
+      "wall_ms": 63.272604,
+      "total_calls": 5813,
+      "total_seconds": 0.403206,
+      "top_syscalls": [
+        {
+          "syscall": "futex",
+          "pct_time": 58.99,
+          "seconds": 0.237854,
+          "usec_per_call": 205,
+          "calls": 1159,
+          "errors": 426
+        },
+        {
+          "syscall": "nanosleep",
+          "pct_time": 13.39,
+          "seconds": 0.053998,
+          "usec_per_call": 91,
+          "calls": 591,
+          "errors": 1
+        },
+        {
+          "syscall": "waitid",
+          "pct_time": 11.27,
+          "seconds": 0.045439,
+          "usec_per_call": 9087,
+          "calls": 5,
+          "errors": 2
+        },
+        {
+          "syscall": "wait4",
+          "pct_time": 7.92,
+          "seconds": 0.031918,
+          "usec_per_call": 7979,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "epoll_pwait",
+          "pct_time": 1.31,
+          "seconds": 0.005266,
+          "usec_per_call": 54,
+          "calls": 96,
+          "errors": 0
+        },
+        {
+          "syscall": "ppoll",
+          "pct_time": 0.99,
+          "seconds": 0.003985,
+          "usec_per_call": 664,
+          "calls": 6,
+          "errors": 0
+        },
+        {
+          "syscall": "prctl",
+          "pct_time": 0.76,
+          "seconds": 0.003075,
+          "usec_per_call": 7,
+          "calls": 403,
+          "errors": 4
+        },
+        {
+          "syscall": "tgkill",
+          "pct_time": 0.69,
+          "seconds": 0.00279,
+          "usec_per_call": 8,
+          "calls": 329,
+          "errors": 0
+        },
+        {
+          "syscall": "clone",
+          "pct_time": 0.69,
+          "seconds": 0.002774,
+          "usec_per_call": 95,
+          "calls": 29,
+          "errors": 0
+        },
+        {
+          "syscall": "rt_sigreturn",
+          "pct_time": 0.67,
+          "seconds": 0.002715,
+          "usec_per_call": 8,
+          "calls": 334,
+          "errors": 81
+        },
+        {
+          "syscall": "getpid",
+          "pct_time": 0.57,
+          "seconds": 0.002316,
+          "usec_per_call": 6,
+          "calls": 350,
+          "errors": 0
+        },
+        {
+          "syscall": "sched_yield",
+          "pct_time": 0.48,
+          "seconds": 0.001942,
+          "usec_per_call": 7,
+          "calls": 272,
+          "errors": 0
+        },
+        {
+          "syscall": "read",
+          "pct_time": 0.33,
+          "seconds": 0.001326,
+          "usec_per_call": 12,
+          "calls": 109,
+          "errors": 0
+        },
+        {
+          "syscall": "fcntl",
+          "pct_time": 0.22,
+          "seconds": 0.000894,
+          "usec_per_call": 3,
+          "calls": 263,
+          "errors": 4
+        },
+        {
+          "syscall": "rt_sigaction",
+          "pct_time": 0.18,
+          "seconds": 0.000715,
+          "usec_per_call": 0,
+          "calls": 767,
+          "errors": 0
+        },
+        {
+          "syscall": "close",
+          "pct_time": 0.17,
+          "seconds": 0.000705,
+          "usec_per_call": 4,
+          "calls": 146,
+          "errors": 0
+        },
+        {
+          "syscall": "mount",
+          "pct_time": 0.17,
+          "seconds": 0.00068,
+          "usec_per_call": 42,
+          "calls": 16,
+          "errors": 0
+        },
+        {
+          "syscall": "openat",
+          "pct_time": 0.16,
+          "seconds": 0.000648,
+          "usec_per_call": 6,
+          "calls": 99,
+          "errors": 10
+        },
+        {
+          "syscall": "rt_sigprocmask",
+          "pct_time": 0.15,
+          "seconds": 0.00062,
+          "usec_per_call": 4,
+          "calls": 147,
+          "errors": 0
+        },
+        {
+          "syscall": "mmap",
+          "pct_time": 0.12,
+          "seconds": 0.000486,
+          "usec_per_call": 4,
+          "calls": 109,
+          "errors": 8
+        },
+        {
+          "syscall": "epoll_ctl",
+          "pct_time": 0.09,
+          "seconds": 0.000361,
+          "usec_per_call": 4,
+          "calls": 80,
+          "errors": 34
+        },
+        {
+          "syscall": "umount2",
+          "pct_time": 0.09,
+          "seconds": 0.00036,
+          "usec_per_call": 72,
+          "calls": 5,
+          "errors": 1
+        },
+        {
+          "syscall": "execve",
+          "pct_time": 0.07,
+          "seconds": 0.000263,
+          "usec_per_call": 52,
+          "calls": 5,
+          "errors": 0
+        },
+        {
+          "syscall": "gettid",
+          "pct_time": 0.05,
+          "seconds": 0.000192,
+          "usec_per_call": 4,
+          "calls": 48,
+          "errors": 0
+        },
+        {
+          "syscall": "sigaltstack",
+          "pct_time": 0.05,
+          "seconds": 0.000191,
+          "usec_per_call": 3,
+          "calls": 52,
+          "errors": 0
+        },
+        {
+          "syscall": "newfstatat",
+          "pct_time": 0.04,
+          "seconds": 0.000152,
+          "usec_per_call": 5,
+          "calls": 30,
+          "errors": 5
+        },
+        {
+          "syscall": "seccomp",
+          "pct_time": 0.03,
+          "seconds": 0.000136,
+          "usec_per_call": 68,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "write",
+          "pct_time": 0.03,
+          "seconds": 0.000127,
+          "usec_per_call": 4,
+          "calls": 28,
+          "errors": 0
+        },
+        {
+          "syscall": "fstat",
+          "pct_time": 0.03,
+          "seconds": 0.000119,
+          "usec_per_call": 3,
+          "calls": 32,
+          "errors": 0
+        },
+        {
+          "syscall": "mkdirat",
+          "pct_time": 0.02,
+          "seconds": 0.000069,
+          "usec_per_call": 6,
+          "calls": 11,
+          "errors": 0
+        },
+        {
+          "syscall": "capset",
+          "pct_time": 0.02,
+          "seconds": 0.000067,
+          "usec_per_call": 6,
+          "calls": 10,
+          "errors": 0
+        },
+        {
+          "syscall": "pread64",
+          "pct_time": 0.02,
+          "seconds": 0.000062,
+          "usec_per_call": 3,
+          "calls": 16,
+          "errors": 0
+        },
+        {
+          "syscall": "pivot_root",
+          "pct_time": 0.01,
+          "seconds": 0.000054,
+          "usec_per_call": 27,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "unlinkat",
+          "pct_time": 0.01,
+          "seconds": 0.000054,
+          "usec_per_call": 4,
+          "calls": 11,
+          "errors": 5
+        },
+        {
+          "syscall": "readlinkat",
+          "pct_time": 0.01,
+          "seconds": 0.000045,
+          "usec_per_call": 4,
+          "calls": 11,
+          "errors": 0
+        },
+        {
+          "syscall": "io_uring_setup",
+          "pct_time": 0.01,
+          "seconds": 0.000044,
+          "usec_per_call": 44,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "prlimit64",
+          "pct_time": 0.01,
+          "seconds": 0.000037,
+          "usec_per_call": 7,
+          "calls": 5,
+          "errors": 1
+        },
+        {
+          "syscall": "eventfd2",
+          "pct_time": 0.01,
+          "seconds": 0.000036,
+          "usec_per_call": 3,
+          "calls": 10,
+          "errors": 0
+        },
+        {
+          "syscall": "pipe2",
+          "pct_time": 0.01,
+          "seconds": 0.000036,
+          "usec_per_call": 4,
+          "calls": 9,
+          "errors": 0
+        },
+        {
+          "syscall": "pidfd_open",
+          "pct_time": 0.01,
+          "seconds": 0.000036,
+          "usec_per_call": 4,
+          "calls": 9,
+          "errors": 0
+        },
+        {
+          "syscall": "recvmsg",
+          "pct_time": 0.01,
+          "seconds": 0.000034,
+          "usec_per_call": 5,
+          "calls": 6,
+          "errors": 4
+        },
+        {
+          "syscall": "getdents64",
+          "pct_time": 0.01,
+          "seconds": 0.000034,
+          "usec_per_call": 6,
+          "calls": 5,
+          "errors": 0
+        },
+        {
+          "syscall": "socketpair",
+          "pct_time": 0.01,
+          "seconds": 0.000033,
+          "usec_per_call": 11,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "flock",
+          "pct_time": 0.01,
+          "seconds": 0.000029,
+          "usec_per_call": 4,
+          "calls": 6,
+          "errors": 0
+        },
+        {
+          "syscall": "getuid",
+          "pct_time": 0.01,
+          "seconds": 0.000028,
+          "usec_per_call": 2,
+          "calls": 11,
+          "errors": 0
+        },
+        {
+          "syscall": "geteuid",
+          "pct_time": 0.01,
+          "seconds": 0.000028,
+          "usec_per_call": 9,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "mprotect",
+          "pct_time": 0.01,
+          "seconds": 0.000023,
+          "usec_per_call": 5,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "fstatfs",
+          "pct_time": 0.01,
+          "seconds": 0.000023,
+          "usec_per_call": 3,
+          "calls": 6,
+          "errors": 0
+        },
+        {
+          "syscall": "faccessat",
+          "pct_time": 0.01,
+          "seconds": 0.000023,
+          "usec_per_call": 3,
+          "calls": 7,
+          "errors": 1
+        },
+        {
+          "syscall": "shutdown",
+          "pct_time": 0.01,
+          "seconds": 0.000022,
+          "usec_per_call": 5,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "statfs",
+          "pct_time": 0.01,
+          "seconds": 0.000021,
+          "usec_per_call": 5,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "memfd_create",
+          "pct_time": 0,
+          "seconds": 0.00002,
+          "usec_per_call": 5,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "madvise",
+          "pct_time": 0,
+          "seconds": 0.000018,
+          "usec_per_call": 2,
+          "calls": 8,
+          "errors": 0
+        },
+        {
+          "syscall": "umask",
+          "pct_time": 0,
+          "seconds": 0.000018,
+          "usec_per_call": 9,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "chdir",
+          "pct_time": 0,
+          "seconds": 0.000017,
+          "usec_per_call": 4,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "getppid",
+          "pct_time": 0,
+          "seconds": 0.000016,
+          "usec_per_call": 2,
+          "calls": 8,
+          "errors": 0
+        },
+        {
+          "syscall": "capget",
+          "pct_time": 0,
+          "seconds": 0.000015,
+          "usec_per_call": 1,
+          "calls": 9,
+          "errors": 0
+        },
+        {
+          "syscall": "socket",
+          "pct_time": 0,
+          "seconds": 0.000013,
+          "usec_per_call": 6,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "mount_setattr",
+          "pct_time": 0,
+          "seconds": 0.000013,
+          "usec_per_call": 13,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getgid",
+          "pct_time": 0,
+          "seconds": 0.000012,
+          "usec_per_call": 1,
+          "calls": 7,
+          "errors": 0
+        },
+        {
+          "syscall": "copy_file_range",
+          "pct_time": 0,
+          "seconds": 0.000012,
+          "usec_per_call": 3,
+          "calls": 4,
+          "errors": 4
+        },
+        {
+          "syscall": "ftruncate",
+          "pct_time": 0,
+          "seconds": 0.000011,
+          "usec_per_call": 5,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "connect",
+          "pct_time": 0,
+          "seconds": 0.00001,
+          "usec_per_call": 10,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getgroups",
+          "pct_time": 0,
+          "seconds": 0.00001,
+          "usec_per_call": 5,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "sched_getaffinity",
+          "pct_time": 0,
+          "seconds": 0.00001,
+          "usec_per_call": 1,
+          "calls": 7,
+          "errors": 0
+        },
+        {
+          "syscall": "renameat",
+          "pct_time": 0,
+          "seconds": 0.00001,
+          "usec_per_call": 10,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "epoll_create1",
+          "pct_time": 0,
+          "seconds": 0.00001,
+          "usec_per_call": 2,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "sendmsg",
+          "pct_time": 0,
+          "seconds": 0.000009,
+          "usec_per_call": 9,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "uname",
+          "pct_time": 0,
+          "seconds": 0.000009,
+          "usec_per_call": 2,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "pidfd_send_signal",
+          "pct_time": 0,
+          "seconds": 0.000009,
+          "usec_per_call": 2,
+          "calls": 4,
+          "errors": 0
+        },
+        {
+          "syscall": "bind",
+          "pct_time": 0,
+          "seconds": 0.000008,
+          "usec_per_call": 8,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "symlinkat",
+          "pct_time": 0,
+          "seconds": 0.000008,
+          "usec_per_call": 4,
+          "calls": 2,
+          "errors": 0
+        },
+        {
+          "syscall": "dup3",
+          "pct_time": 0,
+          "seconds": 0.000007,
+          "usec_per_call": 0,
+          "calls": 32,
+          "errors": 0
+        },
+        {
+          "syscall": "munmap",
+          "pct_time": 0,
+          "seconds": 0.000006,
+          "usec_per_call": 6,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "fchmodat",
+          "pct_time": 0,
+          "seconds": 0.000006,
+          "usec_per_call": 6,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "pwrite64",
+          "pct_time": 0,
+          "seconds": 0.000005,
+          "usec_per_call": 5,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "arch_prctl",
+          "pct_time": 0,
+          "seconds": 0.000005,
+          "usec_per_call": 1,
+          "calls": 5,
+          "errors": 0
+        },
+        {
+          "syscall": "ptrace",
+          "pct_time": 0,
+          "seconds": 0.000004,
+          "usec_per_call": 4,
+          "calls": 1,
+          "errors": 1
+        },
+        {
+          "syscall": "setgid",
+          "pct_time": 0,
+          "seconds": 0.000004,
+          "usec_per_call": 1,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "chroot",
+          "pct_time": 0,
+          "seconds": 0.000004,
+          "usec_per_call": 4,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getrandom",
+          "pct_time": 0,
+          "seconds": 0.000004,
+          "usec_per_call": 4,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "membarrier",
+          "pct_time": 0,
+          "seconds": 0.000004,
+          "usec_per_call": 4,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "ioctl",
+          "pct_time": 0,
+          "seconds": 0.000003,
+          "usec_per_call": 1,
+          "calls": 2,
+          "errors": 2
+        },
+        {
+          "syscall": "listen",
+          "pct_time": 0,
+          "seconds": 0.000003,
+          "usec_per_call": 3,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "getrlimit",
+          "pct_time": 0,
+          "seconds": 0.000003,
+          "usec_per_call": 3,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "setuid",
+          "pct_time": 0,
+          "seconds": 0.000003,
+          "usec_per_call": 1,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "getegid",
+          "pct_time": 0,
+          "seconds": 0.000002,
+          "usec_per_call": 2,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "kill",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 3,
+          "errors": 0
+        },
+        {
+          "syscall": "setsid",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 5,
+          "errors": 0
+        },
+        {
+          "syscall": "sched_setscheduler",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        },
+        {
+          "syscall": "execveat",
+          "pct_time": 0,
+          "seconds": 0,
+          "usec_per_call": 0,
+          "calls": 1,
+          "errors": 0
+        }
+      ]
+    }
+  ]
+}

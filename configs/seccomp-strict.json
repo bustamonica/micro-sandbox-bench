@@ -1,0 +1,48 @@
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "defaultErrnoRet": 1,
+  "architectures": [
+    "SCMP_ARCH_X86_64",
+    "SCMP_ARCH_AARCH64"
+  ],
+  "syscalls": [
+    {
+      "names": [
+        "read", "write", "openat", "close", "fstat", "newfstatat", "statx", "lseek",
+        "mmap", "mprotect", "munmap", "brk", "rt_sigaction", "rt_sigprocmask",
+        "rt_sigreturn", "ioctl", "pread64", "pwrite64", "readv", "writev",
+        "access", "faccessat", "faccessat2", "pipe", "pipe2", "select", "pselect6",
+        "poll", "ppoll", "epoll_create1", "epoll_ctl", "epoll_wait", "epoll_pwait",
+        "dup", "dup2", "dup3", "fcntl", "flock", "fsync", "fdatasync", "truncate",
+        "ftruncate", "getdents64", "getcwd", "chdir", "fchdir", "rename", "renameat",
+        "renameat2", "mkdir", "mkdirat", "rmdir", "unlink", "unlinkat", "readlink",
+        "readlinkat", "chmod", "fchmod", "fchmodat", "umask", "gettimeofday",
+        "clock_gettime", "clock_getres", "clock_nanosleep", "nanosleep",
+        "getrlimit", "prlimit64", "getrusage", "sysinfo", "times", "uname",
+        "getpid", "getppid", "gettid", "getuid", "geteuid", "getgid", "getegid",
+        "getgroups", "set_tid_address", "set_robust_list", "get_robust_list",
+        "futex", "sched_yield", "sched_getaffinity", "exit", "exit_group",
+        "wait4", "waitid", "clone", "clone3", "vfork", "execve", "execveat",
+        "arch_prctl", "prctl", "getrandom", "rseq", "membarrier", "madvise",
+        "mremap", "sigaltstack", "tgkill", "tkill", "kill", "rt_sigtimedwait",
+        "eventfd2", "timerfd_create", "timerfd_settime", "socket", "socketpair",
+        "connect", "getsockname", "getpeername", "sendto", "recvfrom", "shutdown",
+        "setsockopt", "getsockopt", "sendmsg", "recvmsg"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    },
+    {
+      "names": [
+        "mount", "umount2", "pivot_root", "chroot", "ptrace", "process_vm_readv",
+        "process_vm_writev", "kexec_load", "kexec_file_load", "init_module",
+        "finit_module", "delete_module", "iopl", "ioperm", "swapon", "swapoff",
+        "reboot", "sethostname", "setdomainname", "bpf", "perf_event_open",
+        "userfaultfd", "io_uring_setup", "io_uring_enter", "io_uring_register",
+        "keyctl", "add_key", "request_key", "unshare", "setns", "open_by_handle_at",
+        "name_to_handle_at", "syslog", "acct", "quotactl", "lookup_dcookie"
+      ],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    }
+  ]
+}

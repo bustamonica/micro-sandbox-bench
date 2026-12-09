@@ -1,0 +1,27 @@
+# Binaries & build artifacts
+bin/
+/sandbox-bench
+*.test
+*.out
+*.prof
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Runtime scratch / VM images
+tmp/
+*.ext4
+vmlinux*
+snapshots/
+!results/raw/*.json
+!results/raw/*.jsonl
+!results/charts/*.png
+!results/charts/*.svg
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/

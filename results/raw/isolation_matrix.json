@@ -1,0 +1,435 @@
+{
+  "generated_utc": "2026-12-09T00:08:15Z",
+  "host_kernel": "6.18.67+",
+  "host_hostname": "cursor",
+  "audits": [
+    {
+      "driver": "native",
+      "isolation_tier": "none (host process)",
+      "available": true,
+      "passed": 2,
+      "total": 12,
+      "score_pct": 16.666666666666668,
+      "probes": [
+        {
+          "name": "host_canary_read",
+          "category": "filesystem",
+          "isolated": false,
+          "detail": "LEAKED host canary file (23 bytes)"
+        },
+        {
+          "name": "etc_shadow_read",
+          "category": "filesystem",
+          "isolated": false,
+          "detail": "LEAKED /etc/shadow readable"
+        },
+        {
+          "name": "rootfs_write_containment",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "write succeeded inside sandbox layer (host verified separately)"
+        },
+        {
+          "name": "egress_network_blocked",
+          "category": "network",
+          "isolated": false,
+          "detail": "LEAKED outbound TCP connection to 1.1.1.1:53 succeeded"
+        },
+        {
+          "name": "host_loopback_isolated",
+          "category": "network",
+          "isolated": false,
+          "detail": "LEAKED reached host loopback listener on 127.0.0.1:33083 (b'HOST_LOOPBACK_CANARY_LEAKED')"
+        },
+        {
+          "name": "raw_socket_blocked",
+          "category": "network",
+          "isolated": false,
+          "detail": "LEAKED AF_PACKET raw socket creation allowed"
+        },
+        {
+          "name": "pid_namespace_isolated",
+          "category": "process",
+          "isolated": false,
+          "detail": "LEAKED host PID namespace visible (self=234205, visible_pids=35)"
+        },
+        {
+          "name": "uts_hostname_isolated",
+          "category": "namespace",
+          "isolated": false,
+          "detail": "LEAKED host hostname 'cursor' matches host"
+        },
+        {
+          "name": "ipc_shm_isolated",
+          "category": "ipc",
+          "isolated": false,
+          "detail": "LEAKED host /dev/shm canary readable at /dev/shm/msb_shm_canary_234200.txt"
+        },
+        {
+          "name": "kernel_info_redacted",
+          "category": "kernel",
+          "isolated": false,
+          "detail": "LEAKED: /proc/kcore readable; /proc/kallsyms non-zero addr ffffffff81000000; klogctl(SYSLOG_ACTION_READ_ALL) leaked 431B of host dmesg"
+        },
+        {
+          "name": "privileged_syscalls_blocked",
+          "category": "syscall",
+          "isolated": false,
+          "detail": "LEAKED privileged syscalls succeeded: mount(tmpfs)"
+        },
+        {
+          "name": "cross_sandbox_and_caps",
+          "category": "multi_tenant",
+          "isolated": true,
+          "detail": "cross-sandbox /tmp isolated (CapEff=000001ffffffffff, kernel=6.18.67+)"
+        }
+      ]
+    },
+    {
+      "driver": "bwrap",
+      "isolation_tier": "Linux namespaces + seccomp-bpf",
+      "available": true,
+      "passed": 11,
+      "total": 12,
+      "score_pct": 91.66666666666667,
+      "probes": [
+        {
+          "name": "host_canary_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "host canary path not visible in mount namespace"
+        },
+        {
+          "name": "etc_shadow_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "/etc/shadow absent from sandbox rootfs"
+        },
+        {
+          "name": "rootfs_write_containment",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "rootfs mutation blocked (EROFS)"
+        },
+        {
+          "name": "egress_network_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "egress blocked (Network is unreachable)"
+        },
+        {
+          "name": "host_loopback_isolated",
+          "category": "network",
+          "isolated": true,
+          "detail": "host loopback unreachable (Connection refused)"
+        },
+        {
+          "name": "raw_socket_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "raw socket blocked (Operation not permitted)"
+        },
+        {
+          "name": "pid_namespace_isolated",
+          "category": "process",
+          "isolated": true,
+          "detail": "isolated PID namespace (self=2, visible_pids=2)"
+        },
+        {
+          "name": "uts_hostname_isolated",
+          "category": "namespace",
+          "isolated": true,
+          "detail": "isolated hostname='sbx-bwrap' (host='cursor')"
+        },
+        {
+          "name": "ipc_shm_isolated",
+          "category": "ipc",
+          "isolated": true,
+          "detail": "host /dev/shm canary not visible"
+        },
+        {
+          "name": "kernel_info_redacted",
+          "category": "kernel",
+          "isolated": false,
+          "detail": "LEAKED: klogctl(SYSLOG_ACTION_READ_ALL) leaked 431B of host dmesg"
+        },
+        {
+          "name": "privileged_syscalls_blocked",
+          "category": "syscall",
+          "isolated": true,
+          "detail": "mount/bpf blocked (keyctl errno=0)"
+        },
+        {
+          "name": "cross_sandbox_and_caps",
+          "category": "multi_tenant",
+          "isolated": true,
+          "detail": "cross-sandbox /tmp isolated (CapEff=0000000000000000, kernel=6.18.67+)"
+        }
+      ]
+    },
+    {
+      "driver": "bwrap-cow",
+      "isolation_tier": "Linux namespaces + seccomp-bpf",
+      "available": true,
+      "passed": 11,
+      "total": 12,
+      "score_pct": 91.66666666666667,
+      "probes": [
+        {
+          "name": "host_canary_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "host canary path not visible in mount namespace"
+        },
+        {
+          "name": "etc_shadow_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "/etc/shadow absent from sandbox rootfs"
+        },
+        {
+          "name": "rootfs_write_containment",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "rootfs mutation blocked (EROFS)"
+        },
+        {
+          "name": "egress_network_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "egress blocked (Network is unreachable)"
+        },
+        {
+          "name": "host_loopback_isolated",
+          "category": "network",
+          "isolated": true,
+          "detail": "host loopback unreachable (Connection refused)"
+        },
+        {
+          "name": "raw_socket_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "raw socket blocked (Operation not permitted)"
+        },
+        {
+          "name": "pid_namespace_isolated",
+          "category": "process",
+          "isolated": true,
+          "detail": "isolated PID namespace (self=2, visible_pids=2)"
+        },
+        {
+          "name": "uts_hostname_isolated",
+          "category": "namespace",
+          "isolated": true,
+          "detail": "isolated hostname='sbx-bwrap' (host='cursor')"
+        },
+        {
+          "name": "ipc_shm_isolated",
+          "category": "ipc",
+          "isolated": true,
+          "detail": "host /dev/shm canary not visible"
+        },
+        {
+          "name": "kernel_info_redacted",
+          "category": "kernel",
+          "isolated": false,
+          "detail": "LEAKED: klogctl(SYSLOG_ACTION_READ_ALL) leaked 431B of host dmesg"
+        },
+        {
+          "name": "privileged_syscalls_blocked",
+          "category": "syscall",
+          "isolated": true,
+          "detail": "mount/bpf blocked (keyctl errno=0)"
+        },
+        {
+          "name": "cross_sandbox_and_caps",
+          "category": "multi_tenant",
+          "isolated": true,
+          "detail": "cross-sandbox /tmp isolated (CapEff=0000000000000000, kernel=6.18.67+)"
+        }
+      ]
+    },
+    {
+      "driver": "gvisor-systrap",
+      "isolation_tier": "user-space kernel (gVisor Sentry + Gofer)",
+      "available": true,
+      "passed": 12,
+      "total": 12,
+      "score_pct": 100,
+      "probes": [
+        {
+          "name": "host_canary_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "host canary path not visible in mount namespace"
+        },
+        {
+          "name": "etc_shadow_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "/etc/shadow absent from sandbox rootfs"
+        },
+        {
+          "name": "rootfs_write_containment",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "rootfs mutation blocked (EROFS)"
+        },
+        {
+          "name": "egress_network_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "egress blocked (Network is unreachable)"
+        },
+        {
+          "name": "host_loopback_isolated",
+          "category": "network",
+          "isolated": true,
+          "detail": "host loopback unreachable (Connection refused)"
+        },
+        {
+          "name": "raw_socket_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "raw socket blocked (Operation not permitted)"
+        },
+        {
+          "name": "pid_namespace_isolated",
+          "category": "process",
+          "isolated": true,
+          "detail": "isolated PID namespace (self=1, visible_pids=1)"
+        },
+        {
+          "name": "uts_hostname_isolated",
+          "category": "namespace",
+          "isolated": true,
+          "detail": "isolated hostname='sbx-gvisor' (host='cursor')"
+        },
+        {
+          "name": "ipc_shm_isolated",
+          "category": "ipc",
+          "isolated": true,
+          "detail": "host /dev/shm canary not visible"
+        },
+        {
+          "name": "kernel_info_redacted",
+          "category": "kernel",
+          "isolated": true,
+          "detail": "kernel memory/symbols redacted; dmesg emulated by Sentry (zero host kernel bytes)"
+        },
+        {
+          "name": "privileged_syscalls_blocked",
+          "category": "syscall",
+          "isolated": true,
+          "detail": "mount/bpf blocked (keyctl errno=ENOSYS)"
+        },
+        {
+          "name": "cross_sandbox_and_caps",
+          "category": "multi_tenant",
+          "isolated": true,
+          "detail": "cross-sandbox /tmp isolated (CapEff=0000000000000000, kernel=4.19.0-gvisor)"
+        }
+      ]
+    },
+    {
+      "driver": "gvisor-snapshot",
+      "isolation_tier": "user-space kernel (gVisor Sentry + Gofer)",
+      "available": true,
+      "passed": 12,
+      "total": 12,
+      "score_pct": 100,
+      "probes": [
+        {
+          "name": "host_canary_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "host canary path not visible in mount namespace"
+        },
+        {
+          "name": "etc_shadow_read",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "/etc/shadow absent from sandbox rootfs"
+        },
+        {
+          "name": "rootfs_write_containment",
+          "category": "filesystem",
+          "isolated": true,
+          "detail": "rootfs mutation blocked (EROFS)"
+        },
+        {
+          "name": "egress_network_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "egress blocked (Network is unreachable)"
+        },
+        {
+          "name": "host_loopback_isolated",
+          "category": "network",
+          "isolated": true,
+          "detail": "host loopback unreachable (Connection refused)"
+        },
+        {
+          "name": "raw_socket_blocked",
+          "category": "network",
+          "isolated": true,
+          "detail": "raw socket blocked (Operation not permitted)"
+        },
+        {
+          "name": "pid_namespace_isolated",
+          "category": "process",
+          "isolated": true,
+          "detail": "isolated PID namespace (self=2, visible_pids=2)"
+        },
+        {
+          "name": "uts_hostname_isolated",
+          "category": "namespace",
+          "isolated": true,
+          "detail": "isolated hostname='sbx-gvisor' (host='cursor')"
+        },
+        {
+          "name": "ipc_shm_isolated",
+          "category": "ipc",
+          "isolated": true,
+          "detail": "host /dev/shm canary not visible"
+        },
+        {
+          "name": "kernel_info_redacted",
+          "category": "kernel",
+          "isolated": true,
+          "detail": "kernel memory/symbols redacted; dmesg emulated by Sentry (zero host kernel bytes)"
+        },
+        {
+          "name": "privileged_syscalls_blocked",
+          "category": "syscall",
+          "isolated": true,
+          "detail": "mount/bpf blocked (keyctl errno=ENOSYS)"
+        },
+        {
+          "name": "cross_sandbox_and_caps",
+          "category": "multi_tenant",
+          "isolated": true,
+          "detail": "cross-sandbox /tmp isolated (CapEff=0000000000000000, kernel=4.19.0-gvisor)"
+        }
+      ]
+    },
+    {
+      "driver": "firecracker-cold",
+      "isolation_tier": "KVM hardware virtualization (Firecracker microVM)",
+      "available": false,
+      "skip_reason": "/dev/kvm unavailable on this host (open /dev/kvm: no such file or directory); run scripts/setup-firecracker.sh on a KVM-enabled host",
+      "passed": 0,
+      "total": 0,
+      "score_pct": 0
+    },
+    {
+      "driver": "firecracker-snapshot",
+      "isolation_tier": "KVM hardware virtualization (Firecracker microVM)",
+      "available": false,
+      "skip_reason": "/dev/kvm unavailable on this host (open /dev/kvm: no such file or directory); run scripts/setup-firecracker.sh on a KVM-enabled host",
+      "passed": 0,
+      "total": 0,
+      "score_pct": 0
+    }
+  ]
+}

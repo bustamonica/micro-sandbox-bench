@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Publication-grade matplotlib chart generator for micro-sandbox-bench."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from analyze import RunStats, analyze_jsonl, load_jsonl
+
+DRIVER_ORDER = [
+    "native",
+    "bwrap",
+    "bwrap-cow",
+    "gvisor-systrap",
+    "gvisor-snapshot",
+    "firecracker-cold",
+    "firecracker-snapshot",
+]
+
+DRIVER_COLORS = {
+    "native": "#64748b",
+    "bwrap": "#2563eb",
+    "bwrap-cow": "#0891b2",
+    "gvisor-systrap": "#d97706",
+    "gvisor-snapshot": "#059669",
+    "firecracker-cold": "#dc2626",
+    "firecracker-snapshot": "#7c3aed",
+}
+
+
+def setup_style() -> None:
+    plt.rcParams.update(
+        {
+            "figure.facecolor": "#ffffff",
+            "axes.facecolor": "#ffffff",
+            "axes.edgecolor": "#cbd5e1",
+            "axes.grid": True,
+            "grid.color": "#e2e8f0",
+            "grid.linestyle": "--",
+            "grid.linewidth": 0.7,
+            "font.size": 10,
+            "axes.titlesize": 12,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 10,
+            "legend.frameon": True,
+            "legend.facecolor": "#ffffff",
+            "legend.edgecolor": "#e2e8f0",
+        }
+    )
+
+
+def sort_drivers(names: List[str]) -> List[str]:
+    rank = {d: i for i, d in enumerate(DRIVER_ORDER)}
+    return sorted(names, key=lambda n: (rank.get(n, 99), n))
+
+
+def plot_cold_start_cdf_and_bars(jsonl_by_driver: Dict[str, Path], out_path: Path, title_suffix: str) -> None:
+    setup_style()
+    drivers = sort_drivers(list(jsonl_by_driver.keys()))
+    if not drivers:
+        return
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0))
+
+    # Left: Empirical CDF (log-x)
+    stats_map: Dict[str, RunStats] = {}
+    for drv in drivers:
+        rows = [r for r in load_jsonl(jsonl_by_driver[drv]) if r.get("success")]
+        vals = np.sort(np.array([r["phases"]["total_ns"] / 1e6 for r in rows]))
+        y = np.arange(1, len(vals) + 1) / len(vals)
+        ax1.plot(vals, y * 100.0, label=drv, color=DRIVER_COLORS.get(drv, "#334155"), linewidth=2.0)
+        stats_map[drv] = analyze_jsonl(jsonl_by_driver[drv])
+
+    ax1.axhline(50, color="#94a3b8", linestyle=":", linewidth=1.0)
+    ax1.axhline(99, color="#ef4444", linestyle=":", linewidth=1.0)
+    ax1.set_xscale("log")
+    ax1.set_xlabel("End-to-End Cold-Start + Execution Latency (ms, log scale)")
+    ax1.set_ylabel("Cumulative Percentage (%)")
+    ax1.set_title(f"Latency Empirical CDF ({title_suffix})")
+    ax1.legend(loc="lower right", fontsize=9)
+
+    # Right: Grouped bar p50 vs p99 with bootstrap 95% CI whiskers
+    x = np.arange(len(drivers))
+    width = 0.36
+    p50s = [stats_map[d].p50_ms for d in drivers]
+    p99s = [stats_map[d].p99_ms for d in drivers]
+    p50_err = [
+        [max(0.0, stats_map[d].p50_ms - stats_map[d].p50_ci_lo) for d in drivers],
+        [max(0.0, stats_map[d].p50_ci_hi - stats_map[d].p50_ms) for d in drivers],
+    ]
+    p99_err = [
+        [max(0.0, stats_map[d].p99_ms - stats_map[d].p99_ci_lo) for d in drivers],
+        [max(0.0, stats_map[d].p99_ci_hi - stats_map[d].p99_ms) for d in drivers],
+    ]
+
+    b1 = ax2.bar(x - width / 2, p50s, width, yerr=p50_err, capsize=3, label="p50 (median)", color="#2563eb", alpha=0.9)
+    b2 = ax2.bar(x + width / 2, p99s, width, yerr=p99_err, capsize=3, label="p99 (tail)", color="#ef4444", alpha=0.88)
+
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax2.text(bar.get_x() + bar.get_width() / 2, h * 1.02 + 1.0, f"{h:.1f}", ha="center", va="bottom", fontsize=8)
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(drivers, rotation=18, ha="right")
+    ax2.set_ylim(0, max(p99s) * 1.16 if p99s else 100)
+    ax2.set_ylabel("Latency (ms)")
+    ax2.set_title(f"p50 vs p99 Latency (95% CI — {title_suffix})", fontsize=11)
+    ax2.legend()
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def plot_phase_breakdown(stats_list: List[RunStats], out_path: Path) -> None:
+    setup_style()
+    if not stats_list:
+        return
+    stats_list = sorted(stats_list, key=lambda s: DRIVER_ORDER.index(s.driver) if s.driver in DRIVER_ORDER else 99)
+    drivers = [s.driver for s in stats_list]
+    x = np.arange(len(drivers))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.8))
+    phase_colors = {
+        "prepare_cow": "#06b6d4",
+        "spawn": "#6366f1",
+        "exec": "#f59e0b",
+        "teardown": "#ec4899",
+    }
+
+    for ax, suffix, attr_suffix in [(ax1, "Median (p50)", "p50_ms"), (ax2, "Tail (p99)", "p99_ms")]:
+        bottom = np.zeros(len(drivers))
+        for label, prefix in [
+            ("Prepare / CoW", "prep"),
+            ("Spawn / Restore", "spawn"),
+            ("Runtime + Payload Exec", "exec"),
+            ("Teardown / Umount", "teardown"),
+        ]:
+            vals = np.array([getattr(s, f"{prefix}_{attr_suffix}") for s in stats_list])
+            key = {"Prepare / CoW": "prepare_cow", "Spawn / Restore": "spawn", "Runtime + Payload Exec": "exec", "Teardown / Umount": "teardown"}[label]
+            ax.bar(x, vals, bottom=bottom, label=label, color=phase_colors[key], width=0.55)
+            bottom += vals
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(drivers, rotation=18, ha="right")
+        ax.set_ylabel("Phase Duration (ms)")
+        ax.set_title(f"Lifecycle Phase Attribution — {suffix}")
+        ax.legend(fontsize=8.5)
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def plot_concurrency_scaling(sweep_stats: List[RunStats], out_path: Path) -> None:
+    setup_style()
+    if not sweep_stats:
+        return
+
+    by_driver: Dict[str, List[RunStats]] = {}
+    for s in sweep_stats:
+        by_driver.setdefault(s.driver, []).append(s)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.8))
+    for drv in sort_drivers(list(by_driver.keys())):
+        pts = sorted(by_driver[drv], key=lambda s: s.concurrency)
+        cs = [p.concurrency for p in pts]
+        p50s = [p.p50_ms for p in pts]
+        p99s = [p.p99_ms for p in pts]
+        rps = [p.throughput_rps for p in pts]
+        col = DRIVER_COLORS.get(drv, "#334155")
+
+        ax1.plot(cs, p50s, marker="o", linestyle="-", color=col, label=f"{drv} p50", linewidth=2.0)
+        ax1.plot(cs, p99s, marker="^", linestyle="--", color=col, alpha=0.65, label=f"{drv} p99", linewidth=1.4)
+        ax2.plot(cs, rps, marker="s", linestyle="-", color=col, label=drv, linewidth=2.2)
+
+    ax1.set_xlabel("Parallel Sandbox Workers (Concurrency)")
+    ax1.set_ylabel("Latency (ms)")
+    ax1.set_title("Latency Divergence Under Concurrency Contention")
+    ax1.legend(fontsize=8, ncol=2)
+
+    ax2.set_xlabel("Parallel Sandbox Workers (Concurrency)")
+    ax2.set_ylabel("Completed Sandboxes / sec (RPS)")
+    ax2.set_title("Aggregate Throughput Scaling Across Runtimes")
+    ax2.legend(fontsize=9)
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def plot_memory_overhead(stats_list: List[RunStats], out_path: Path) -> None:
+    setup_style()
+    valid = [s for s in stats_list if s.rss_p50_mib > 0]
+    if not valid:
+        return
+    valid = sorted(valid, key=lambda s: DRIVER_ORDER.index(s.driver) if s.driver in DRIVER_ORDER else 99)
+    drivers = [s.driver for s in valid]
+    x = np.arange(len(drivers))
+    w = 0.25
+
+    fig, ax = plt.subplots(figsize=(10.5, 4.8))
+    b1 = ax.bar(x - w, [s.rss_p50_mib for s in valid], w, label="Peak RSS (p50, incl. shared)", color="#94a3b8")
+    b2 = ax.bar(x, [s.pss_p50_mib for s in valid], w, label="Peak PSS (p50, CoW-adjusted)", color="#2563eb")
+    b3 = ax.bar(x + w, [s.private_dirty_p50_mib for s in valid], w, label="Private Dirty (p50, unshared)", color="#ef4444")
+
+    for bars in (b1, b2, b3):
+        for bar in bars:
+            h = bar.get_height()
+            if h > 0:
+                ax.text(bar.get_x() + bar.get_width() / 2, h + 1.0, f"{h:.1f}", ha="center", va="bottom", fontsize=8)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(drivers, rotation=15, ha="right")
+    ax.set_ylabel("Memory Footprint per Sandbox (MiB)")
+    ax.set_title("Memory Overhead Breakdown: RSS vs Proportional Set Size (PSS) vs Private Dirty")
+    ax.legend()
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def plot_syscall_bottlenecks(syscall_json: Path, out_path: Path) -> None:
+    setup_style()
+    if not syscall_json.exists():
+        return
+    data = json.loads(syscall_json.read_text(encoding="utf-8"))
+    profiles = [p for p in data.get("profiles", []) if p.get("top_syscalls")]
+    if not profiles:
+        return
+
+    fig, axes = plt.subplots(1, len(profiles), figsize=(5.0 * len(profiles), 4.6), sharey=False)
+    if len(profiles) == 1:
+        axes = [axes]
+
+    for ax, prof in zip(axes, profiles):
+        top = prof["top_syscalls"][:8][::-1]
+        names = [e["syscall"] for e in top]
+        pcts = [e["pct_time"] for e in top]
+        col = DRIVER_COLORS.get(prof["driver"], "#2563eb")
+        bars = ax.barh(names, pcts, color=col, alpha=0.88)
+        for bar, entry in zip(bars, top):
+            ax.text(
+                bar.get_width() + 0.8,
+                bar.get_y() + bar.get_height() / 2,
+                f"{entry['pct_time']:.1f}% ({entry['calls']:,} calls)",
+                va="center",
+                fontsize=8,
+            )
+        ax.set_xlim(0, max(pcts) * 1.48 if pcts else 100)
+        ax.set_xlabel("% of Kernel Syscall Time")
+        ax.set_title(f"{prof['driver']} ({prof['total_calls']:,} syscalls)")
+
+    fig.suptitle("Kernel Syscall Bottleneck Profile (strace -f -c -S time)", fontsize=12, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def generate_all_charts(raw_dir: Path, charts_dir: Path) -> List[Path]:
+    charts_dir.mkdir(parents=True, exist_ok=True)
+    generated: List[Path] = []
+
+    # 1. Identify primary 1,000-run (or highest N) python suite per driver
+    all_jsonls = sorted(raw_dir.glob("*.jsonl"))
+    parsed: List[tuple[Path, RunStats]] = []
+    for p in all_jsonls:
+        try:
+            parsed.append((p, analyze_jsonl(p)))
+        except Exception:
+            continue
+
+    # Pick primary Python workload runs (largest total_runs per driver)
+    primary_py: Dict[str, tuple[Path, RunStats]] = {}
+    for p, s in parsed:
+        if s.workload != "python":
+            continue
+        cur = primary_py.get(s.driver)
+        if cur is None or s.total_runs > cur[1].total_runs or (
+            s.total_runs == cur[1].total_runs and s.concurrency > cur[1].concurrency
+        ):
+            primary_py[s.driver] = (p, s)
+
+    if primary_py:
+        max_n = max(s.total_runs for _, s in primary_py.values())
+        c_val = next(iter(primary_py.values()))[1].concurrency
+        out1 = charts_dir / "01_cold_start_latency_cdf.png"
+        plot_cold_start_cdf_and_bars(
+            {d: pair[0] for d, pair in primary_py.items()},
+            out1,
+            f"python workload, n={max_n}, c={c_val}",
+        )
+        generated.append(out1)
+
+        out2 = charts_dir / "02_phase_waterfall_breakdown.png"
+        plot_phase_breakdown([pair[1] for pair in primary_py.values()], out2)
+        generated.append(out2)
+
+        out4 = charts_dir / "04_memory_overhead_pss_vs_rss.png"
+        plot_memory_overhead([pair[1] for pair in primary_py.values()], out4)
+        generated.append(out4)
+
+    # 2. Concurrency scaling sweep (multiple concurrency points per driver)
+    sweep = [s for _, s in parsed if s.workload == "python"]
+    concurrencies = {s.concurrency for s in sweep}
+    if len(concurrencies) >= 2:
+        # Deduplicate (driver, concurrency) keeping the largest N for each point
+        best_pt: Dict[tuple[str, int], RunStats] = {}
+        for s in sweep:
+            k = (s.driver, s.concurrency)
+            if k not in best_pt or s.total_runs > best_pt[k].total_runs:
+                best_pt[k] = s
+        out3 = charts_dir / "03_concurrency_scaling.png"
+        plot_concurrency_scaling(list(best_pt.values()), out3)
+        generated.append(out3)
+
+    # 3. Syscall bottlenecks
+    sys_json = raw_dir / "syscall_traces.json"
+    if sys_json.exists():
+        out5 = charts_dir / "05_syscall_bottlenecks.png"
+        plot_syscall_bottlenecks(sys_json, out5)
+        generated.append(out5)
+
+    return generated
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Generate benchmark charts")
+    ap.add_argument("--raw-dir", type=Path, default=Path("results/raw"))
+    ap.add_argument("--charts-dir", type=Path, default=Path("results/charts"))
+    args = ap.parse_args()
+
+    out = generate_all_charts(args.raw_dir, args.charts_dir)
+    for p in out:
+        print(f"Generated chart -> {p}")

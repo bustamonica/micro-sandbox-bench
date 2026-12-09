@@ -1,0 +1,229 @@
+{
+  "concurrency": 4,
+  "cpus": 4,
+  "generated_utc": "2026-12-09T00:08:00Z",
+  "reports": [
+    {
+      "driver": "native",
+      "workload": "python",
+      "total_runs": 80,
+      "concurrency": 4,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 80,
+        "success_count": 80,
+        "error_count": 0,
+        "min_ms": 20.933772,
+        "p50_ms": 21.4639325,
+        "p90_ms": 22.691856200000004,
+        "p95_ms": 23.75468155,
+        "p99_ms": 25.412743089999996,
+        "p999_ms": 25.682446009000003,
+        "max_ms": 25.712413,
+        "mean_ms": 21.75622103749999,
+        "stddev_ms": 0.9078062748301046,
+        "wall_time_sec": 0.43695749,
+        "throughput_rps": 183.08417141447788
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0,
+        "prepare_cow_p99_ms": 0,
+        "spawn_p50_ms": 0.12459049999999999,
+        "spawn_p99_ms": 4.18685845,
+        "exec_p50_ms": 21.222106500000002,
+        "exec_p99_ms": 24.498497109999995,
+        "teardown_p50_ms": 0,
+        "teardown_p99_ms": 0
+      },
+      "memory": {
+        "rss_p50_kib": 16650,
+        "rss_p99_kib": 16781.04,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/native_python_c4_n80.jsonl",
+      "started_utc": "2026-12-09T00:07:53Z"
+    },
+    {
+      "driver": "bwrap",
+      "workload": "python",
+      "total_runs": 80,
+      "concurrency": 4,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 80,
+        "success_count": 80,
+        "error_count": 0,
+        "min_ms": 27.23591,
+        "p50_ms": 32.077892,
+        "p90_ms": 38.482524,
+        "p95_ms": 41.49336375,
+        "p99_ms": 44.678363409999996,
+        "p999_ms": 45.06907284100001,
+        "max_ms": 45.112485,
+        "mean_ms": 33.09386990000001,
+        "stddev_ms": 4.332055571066709,
+        "wall_time_sec": 0.677008206,
+        "throughput_rps": 118.16695763950607
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0,
+        "prepare_cow_p99_ms": 0,
+        "spawn_p50_ms": 0.1750915,
+        "spawn_p99_ms": 2.682332639999978,
+        "exec_p50_ms": 31.899094,
+        "exec_p99_ms": 44.418762959999995,
+        "teardown_p50_ms": 0,
+        "teardown_p99_ms": 0
+      },
+      "memory": {
+        "rss_p50_kib": 9956,
+        "rss_p99_kib": 10852,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/bwrap_python_c4_n80.jsonl",
+      "started_utc": "2026-12-09T00:07:53Z"
+    },
+    {
+      "driver": "bwrap-cow",
+      "workload": "python",
+      "total_runs": 80,
+      "concurrency": 4,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 80,
+        "success_count": 80,
+        "error_count": 0,
+        "min_ms": 28.541527,
+        "p50_ms": 32.736472500000005,
+        "p90_ms": 37.6894665,
+        "p95_ms": 38.977371600000005,
+        "p99_ms": 41.203562929999975,
+        "p999_ms": 43.17127889300002,
+        "max_ms": 43.389914,
+        "mean_ms": 33.17759476249999,
+        "stddev_ms": 3.1194084056849274,
+        "wall_time_sec": 0.677634164,
+        "throughput_rps": 118.0578020561549
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.0921805,
+        "prepare_cow_p99_ms": 0.9017429499999989,
+        "spawn_p50_ms": 0.127353,
+        "spawn_p99_ms": 1.40025002,
+        "exec_p50_ms": 31.573553,
+        "exec_p99_ms": 40.29671287999999,
+        "teardown_p50_ms": 0.1714445,
+        "teardown_p99_ms": 2.9446411399999977
+      },
+      "memory": {
+        "rss_p50_kib": 11492,
+        "rss_p99_kib": 11620,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/bwrap-cow_python_c4_n80.jsonl",
+      "started_utc": "2026-12-09T00:07:54Z"
+    },
+    {
+      "driver": "gvisor-systrap",
+      "workload": "python",
+      "total_runs": 80,
+      "concurrency": 4,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 80,
+        "success_count": 80,
+        "error_count": 0,
+        "min_ms": 64.907948,
+        "p50_ms": 104.257192,
+        "p90_ms": 141.75916540000003,
+        "p95_ms": 151.50187739999998,
+        "p99_ms": 162.2355987799999,
+        "p999_ms": 174.0034436780001,
+        "max_ms": 175.310982,
+        "mean_ms": 108.92735238750001,
+        "stddev_ms": 22.200817881717988,
+        "wall_time_sec": 2.216472139,
+        "throughput_rps": 36.093393006100854
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.144736,
+        "prepare_cow_p99_ms": 0.5838432799999979,
+        "spawn_p50_ms": 0.342205,
+        "spawn_p99_ms": 1.6671957699999984,
+        "exec_p50_ms": 103.463405,
+        "exec_p99_ms": 161.6205299999999,
+        "teardown_p50_ms": 0.1205445,
+        "teardown_p99_ms": 0.9452607299999978
+      },
+      "memory": {
+        "rss_p50_kib": 39324,
+        "rss_p99_kib": 40189.36,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/gvisor-systrap_python_c4_n80.jsonl",
+      "started_utc": "2026-12-09T00:07:55Z"
+    },
+    {
+      "driver": "gvisor-snapshot",
+      "workload": "python",
+      "total_runs": 80,
+      "concurrency": 4,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 80,
+        "success_count": 80,
+        "error_count": 0,
+        "min_ms": 83.022094,
+        "p50_ms": 114.03764,
+        "p90_ms": 139.88052580000002,
+        "p95_ms": 144.84315475,
+        "p99_ms": 164.74549881999997,
+        "p999_ms": 172.54128818200007,
+        "max_ms": 173.407487,
+        "mean_ms": 115.92329087499998,
+        "stddev_ms": 18.244674336144207,
+        "wall_time_sec": 2.32695537,
+        "throughput_rps": 34.379688167375555
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.008639,
+        "prepare_cow_p99_ms": 0.09066512999999796,
+        "spawn_p50_ms": 35.105828,
+        "spawn_p99_ms": 59.67991979999997,
+        "exec_p50_ms": 70.34542,
+        "exec_p99_ms": 104.47199360999994,
+        "teardown_p50_ms": 6.1968635,
+        "teardown_p99_ms": 10.538876529999996
+      },
+      "memory": {
+        "rss_p50_kib": 13060,
+        "rss_p99_kib": 13060,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/gvisor-snapshot_python_c4_n80.jsonl",
+      "started_utc": "2026-12-09T00:07:57Z"
+    }
+  ],
+  "runs": 80,
+  "workload": "python"
+}
