@@ -284,13 +284,14 @@ func (d *GVisorDriver) runSnapshotOnce(ctx context.Context, spec RunSpec) RunRes
 	}
 
 	runDir := filepath.Join(d.baseDir, "snap-runs", spec.RunID)
+	runStateRoot := filepath.Join(runDir, "state")
 	ctrID := "msb-snap-" + sanitizeID(spec.RunID)
 
-	// Phase 1: Prepare per-run scratch directory (restores reuse the immutable
-	// checkpointed OCI bundle spec so runsc's mount validation succeeds while
-	// --overlay2=all:self isolates per-container CoW writable state).
+	// Phase 1: Prepare isolated per-run --root state directory to eliminate
+	// shared state-dir lock contention across parallel restore workers, while
+	// reusing the immutable checkpointed OCI bundle spec + --overlay2=all:self.
 	tPrep := time.Now()
-	if err := os.MkdirAll(runDir, 0o755); err != nil {
+	if err := os.MkdirAll(runStateRoot, 0o755); err != nil {
 		res.Error = err.Error()
 		res.Phases.TotalNS = time.Since(tStart).Nanoseconds()
 		return res
@@ -299,7 +300,7 @@ func (d *GVisorDriver) runSnapshotOnce(ctx context.Context, spec RunSpec) RunRes
 
 	// Phase 2: Restore Sentry + guest pages from immutable checkpoint image
 	tSpawn := time.Now()
-	baseArgs := d.snapshotBaseArgs(d.stateRoot)
+	baseArgs := d.snapshotBaseArgs(runStateRoot)
 	restoreCmd := d.sudoWrap(append(append([]string{}, baseArgs...), "restore", "--image-path", d.ckptDir, "--bundle", d.bundleDir, "--detach", ctrID))
 	if err := runCommandFileStdio(runCtx, restoreCmd, runDir, "restore"); err != nil {
 		res.Error = fmt.Sprintf("runsc restore: %v", err)
@@ -348,6 +349,15 @@ func (d *GVisorDriver) runSnapshotOnce(ctx context.Context, spec RunSpec) RunRes
 	tTear := time.Now()
 	delCmd := d.sudoWrap(append(append([]string{}, baseArgs...), "delete", "--force", ctrID))
 	_ = runCommandFileStdio(context.Background(), delCmd, runDir, "delete")
+	// Detach runsc's per-root null-netns bind mount before removing runDir.
+	nullNetns := filepath.Join(runStateRoot, "null-netns")
+	if _, statErr := os.Stat(nullNetns); statErr == nil {
+		if d.useSudo {
+			_ = exec.Command("sudo", "-n", "umount", "-l", nullNetns).Run()
+		} else {
+			_ = syscall.Unmount(nullNetns, syscall.MNT_DETACH)
+		}
+	}
 	_ = os.RemoveAll(runDir)
 	res.Phases.TeardownNS = time.Since(tTear).Nanoseconds()
 

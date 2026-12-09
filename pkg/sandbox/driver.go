@@ -98,7 +98,9 @@ func NewDefaultRegistry(workDir string) *Registry {
 	all := []Driver{
 		NewNativeDriver(),
 		NewBwrapDriver(false, workDir),
+		NewBwrapSeccompDriver(false, workDir),
 		NewBwrapDriver(true, workDir),
+		NewBwrapSeccompDriver(true, workDir),
 		NewGVisorDriver(GVisorModeCold, workDir),
 		NewGVisorDriver(GVisorModeSnapshot, workDir),
 		NewFirecrackerDriver(FirecrackerConfig{Mode: FCModeCold, WorkDir: workDir}),
@@ -122,7 +124,9 @@ func (r *Registry) Names() []string {
 	return []string{
 		"native",
 		"bwrap",
+		"bwrap-seccomp",
 		"bwrap-cow",
+		"bwrap-seccomp-cow",
 		"gvisor-systrap",
 		"gvisor-snapshot",
 		"firecracker-cold",

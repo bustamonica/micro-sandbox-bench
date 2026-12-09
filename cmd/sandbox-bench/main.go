@@ -31,6 +31,8 @@ func main() {
 		runBench(os.Args[2:])
 	case "isolate":
 		runIsolate(os.Args[2:])
+	case "dos":
+		runDoS(os.Args[2:])
 	case "trace":
 		runTrace(os.Args[2:])
 	default:
@@ -45,11 +47,13 @@ func usage() {
 
 Usage:
   sandbox-bench check   [--work-dir DIR]
-  sandbox-bench bench   [--drivers native,bwrap,bwrap-cow,gvisor-systrap,gvisor-snapshot]
-                        [--workload python|noop] [--runs 1000] [--concurrency 16]
+  sandbox-bench bench   [--drivers native,bwrap,bwrap-seccomp,bwrap-cow,bwrap-seccomp-cow,gvisor-systrap,gvisor-snapshot]
+                        [--workload python|noop|import-storm] [--runs 1000] [--concurrency 16]
                         [--warmup 5] [--sample-memory] [--out-dir results/raw]
   sandbox-bench isolate [--drivers ...] [--probe-script workloads/escape_probes.py]
                         [--out results/raw/isolation_matrix.json]
+  sandbox-bench dos     [--workload-script workloads/python_compute.py]
+                        [--out results/raw/dos_noisy_neighbor.json]
   sandbox-bench trace   [--from-jsonl FILE --out-trace FILE]
                         [--syscalls --out-syscalls results/raw/syscall_traces.json]
 `)
@@ -188,7 +192,7 @@ func runBench(args []string) {
 
 func runIsolate(args []string) {
 	fs := flag.NewFlagSet("isolate", flag.ExitOnError)
-	driverList := fs.String("drivers", "native,bwrap,bwrap-cow,gvisor-systrap,gvisor-snapshot,firecracker-cold,firecracker-snapshot", "comma-separated drivers to audit")
+	driverList := fs.String("drivers", "native,bwrap,bwrap-seccomp,bwrap-cow,bwrap-seccomp-cow,gvisor-systrap,gvisor-snapshot,firecracker-cold,firecracker-snapshot", "comma-separated drivers to audit")
 	probeScript := fs.String("probe-script", "workloads/escape_probes.py", "path to adversarial escape probe script")
 	workDir := fs.String("work-dir", "/tmp/micro-sandbox-bench", "temporary workspace directory")
 	outPath := fs.String("out", "results/raw/isolation_matrix.json", "output JSON path")
@@ -231,6 +235,44 @@ func runIsolate(args []string) {
 		fmt.Printf("  %-22s %2d/%2d isolated (%.1f%%)\n", a.Driver, a.Passed, a.Total, a.ScorePct)
 	}
 	fmt.Printf("\nWrote isolation audit -> %s\n", *outPath)
+}
+
+func runDoS(args []string) {
+	fs := flag.NewFlagSet("dos", flag.ExitOnError)
+	workloadScript := fs.String("workload-script", "workloads/python_compute.py", "clean-tenant workload script for noisy-neighbor benchmark")
+	workDir := fs.String("work-dir", "/tmp/micro-sandbox-bench", "temporary workspace directory")
+	outPath := fs.String("out", "results/raw/dos_noisy_neighbor.json", "output JSON path")
+	_ = fs.Parse(args)
+
+	report, err := isolation.RunDoSSuite(context.Background(), *workloadScript, *workDir)
+	if err != nil {
+		fatal(err)
+	}
+
+	if err := os.MkdirAll(filepath.Dir(*outPath), 0o755); err != nil {
+		fatal(err)
+	}
+	data, _ := json.MarshalIndent(report, "", "  ")
+	if err := os.WriteFile(*outPath, data, 0o644); err != nil {
+		fatal(err)
+	}
+
+	fmt.Printf("Cgroup v2 DoS & Noisy-Neighbor Isolation Suite (Kernel: %s)\n\n", report.HostKernel)
+	for _, p := range report.Probes {
+		status := "CONTAINED"
+		if !p.Contained {
+			status = "ESCAPED"
+		}
+		fmt.Printf("  %-26s %-10s (%.1fms) — %s\n", p.Name, status, p.DurationMS, p.Detail)
+	}
+	if nn := report.NoisyNeighbor; nn != nil {
+		fmt.Printf("\nNoisy-Neighbor Interference (%s, c=%d, n=%d/regime):\n", nn.Driver, nn.Concurrency, nn.RunsPerRegime)
+		fmt.Printf("  Baseline (clean):          p50=%.2fms  p99=%.2fms\n", nn.BaselineP50MS, nn.BaselineP99MS)
+		fmt.Printf("  Noisy neighbor (uncapped): p50=%.2fms  p99=%.2fms  (%.2fx p99 inflation)\n", nn.UncappedNoisyP50MS, nn.UncappedNoisyP99MS, nn.UncappedP99Inflation)
+		fmt.Printf("  Noisy neighbor (cgroup v2):p50=%.2fms  p99=%.2fms  (%.2fx p99 inflation | throttled=%d periods)\n",
+			nn.CappedNoisyP50MS, nn.CappedNoisyP99MS, nn.CappedP99Inflation, nn.NoisyCgroupStats.CPUThrottledNr)
+	}
+	fmt.Printf("\nWrote DoS report -> %s\n", *outPath)
 }
 
 func runTrace(args []string) {
@@ -325,8 +367,25 @@ func buildWorkloadSpec(preset, workloadDir, driverName string) ([]string, map[st
 		}
 		return []string{"/usr/bin/python3", "/workspace/python_compute.py"}, map[string]string{p: "/workspace/python_compute.py"}, nil
 
+	case "import-storm":
+		p, err := filepath.Abs(filepath.Join(workloadDir, "python_import_storm.py"))
+		if err != nil {
+			return nil, nil, err
+		}
+		if driverName == "native" {
+			return []string{"/usr/bin/python3", p}, nil, nil
+		}
+		if driverName == "gvisor-snapshot" {
+			code, err := os.ReadFile(p)
+			if err != nil {
+				return nil, nil, err
+			}
+			return []string{"/usr/bin/python3", "-c", string(code)}, nil, nil
+		}
+		return []string{"/usr/bin/python3", "/workspace/python_import_storm.py"}, map[string]string{p: "/workspace/python_import_storm.py"}, nil
+
 	default:
-		return nil, nil, fmt.Errorf("unknown workload preset %q (use python or noop)", preset)
+		return nil, nil, fmt.Errorf("unknown workload preset %q (use python, noop, or import-storm)", preset)
 	}
 }
 

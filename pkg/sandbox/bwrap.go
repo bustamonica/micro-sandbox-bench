@@ -13,17 +13,22 @@ import (
 
 	"github.com/bustamonica/micro-sandbox-bench/pkg/cow"
 	"github.com/bustamonica/micro-sandbox-bench/pkg/metrics"
+	"github.com/bustamonica/micro-sandbox-bench/pkg/seccomp"
 )
 
 // BwrapDriver implements lightweight Linux namespace isolation using bubblewrap.
 // When enableCoW is true, each sandbox run mounts an ephemeral kernel overlayfs
-// copy-on-write layer over a shared read-only snapshot directory so writes are
-// contained in per-run upperdir pages while reads share host page cache.
+// copy-on-write layer over a shared read-only snapshot directory.
+// When enableSeccomp is true, a compiled Linux cBPF seccomp deny-list is passed
+// via `--seccomp 3` to block host dmesg (`syslog`), `keyctl`, `io_uring`, `bpf`,
+// and namespace escape syscalls at the kernel boundary.
 type BwrapDriver struct {
-	enableCoW bool
-	workDir   string
-	lowerDir  string
-	useSudo   bool
+	enableCoW     bool
+	enableSeccomp bool
+	bpfProg       []byte
+	workDir       string
+	lowerDir      string
+	useSudo       bool
 }
 
 func NewBwrapDriver(enableCoW bool, workDir string) *BwrapDriver {
@@ -34,7 +39,22 @@ func NewBwrapDriver(enableCoW bool, workDir string) *BwrapDriver {
 	}
 }
 
+func NewBwrapSeccompDriver(enableCoW bool, workDir string) *BwrapDriver {
+	return &BwrapDriver{
+		enableCoW:     enableCoW,
+		enableSeccomp: true,
+		workDir:       workDir,
+		useSudo:       os.Geteuid() != 0,
+	}
+}
+
 func (d *BwrapDriver) Name() string {
+	if d.enableSeccomp && d.enableCoW {
+		return "bwrap-seccomp-cow"
+	}
+	if d.enableSeccomp {
+		return "bwrap-seccomp"
+	}
 	if d.enableCoW {
 		return "bwrap-cow"
 	}
@@ -83,6 +103,13 @@ func (d *BwrapDriver) Capabilities() Capabilities {
 }
 
 func (d *BwrapDriver) Prepare(_ context.Context) error {
+	if d.enableSeccomp {
+		prog, err := seccomp.CompileStrictDenyList()
+		if err != nil {
+			return fmt.Errorf("compile seccomp cBPF: %w", err)
+		}
+		d.bpfProg = prog
+	}
 	if !d.enableCoW {
 		return nil
 	}
@@ -186,6 +213,23 @@ func (d *BwrapDriver) RunOnce(ctx context.Context, spec RunSpec) RunResult {
 		args = append(args, "--uid", "1000", "--gid", "1000")
 	}
 
+	var seccompR *os.File
+	if d.enableSeccomp && len(d.bpfProg) > 0 {
+		r, w, err := os.Pipe()
+		if err != nil {
+			res.Error = fmt.Sprintf("seccomp pipe: %v", err)
+			if ovl != nil {
+				_, _ = ovl.Teardown()
+			}
+			res.Phases.TotalNS = time.Since(tStart).Nanoseconds()
+			return res
+		}
+		_, _ = w.Write(d.bpfProg)
+		_ = w.Close()
+		seccompR = r
+		args = append(args, "--seccomp", "3")
+	}
+
 	args = append(args, "--chdir", "/workspace", "--")
 	args = append(args, spec.Command...)
 
@@ -193,6 +237,10 @@ func (d *BwrapDriver) RunOnce(ctx context.Context, spec RunSpec) RunResult {
 	tSpawn := time.Now()
 	cmd := exec.CommandContext(runCtx, "bwrap", args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	if seccompR != nil {
+		cmd.ExtraFiles = []*os.File{seccompR}
+		defer seccompR.Close()
+	}
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout

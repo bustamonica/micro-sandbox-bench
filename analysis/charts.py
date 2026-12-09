@@ -18,7 +18,9 @@ from analyze import RunStats, analyze_jsonl, load_jsonl
 DRIVER_ORDER = [
     "native",
     "bwrap",
+    "bwrap-seccomp",
     "bwrap-cow",
+    "bwrap-seccomp-cow",
     "gvisor-systrap",
     "gvisor-snapshot",
     "firecracker-cold",
@@ -28,7 +30,9 @@ DRIVER_ORDER = [
 DRIVER_COLORS = {
     "native": "#64748b",
     "bwrap": "#2563eb",
+    "bwrap-seccomp": "#1d4ed8",
     "bwrap-cow": "#0891b2",
+    "bwrap-seccomp-cow": "#0e7490",
     "gvisor-systrap": "#d97706",
     "gvisor-snapshot": "#059669",
     "firecracker-cold": "#dc2626",
@@ -331,7 +335,89 @@ def generate_all_charts(raw_dir: Path, charts_dir: Path) -> List[Path]:
         plot_syscall_bottlenecks(sys_json, out5)
         generated.append(out5)
 
+    # 4. Import-storm Gofer metadata amplification chart
+    storm_stats: Dict[str, RunStats] = {}
+    for _, s in parsed:
+        if s.workload == "import-storm":
+            cur = storm_stats.get(s.driver)
+            if cur is None or s.total_runs > cur.total_runs:
+                storm_stats[s.driver] = s
+    if storm_stats:
+        out6 = charts_dir / "06_import_storm_gofer_tax.png"
+        plot_import_storm(list(storm_stats.values()), out6)
+        generated.append(out6)
+
+    # 5. Noisy-neighbor interference chart
+    dos_json = raw_dir / "dos_noisy_neighbor.json"
+    if dos_json.exists():
+        out7 = charts_dir / "07_noisy_neighbor_interference.png"
+        if plot_noisy_neighbor(dos_json, out7):
+            generated.append(out7)
+
     return generated
+
+
+def plot_import_storm(stats_list: List[RunStats], out_path: Path) -> None:
+    setup_style()
+    stats_list = sorted(stats_list, key=lambda s: DRIVER_ORDER.index(s.driver) if s.driver in DRIVER_ORDER else 99)
+    drivers = [s.driver for s in stats_list]
+    x = np.arange(len(drivers))
+    w = 0.36
+
+    fig, ax = plt.subplots(figsize=(10.5, 4.6))
+    p50s = [s.p50_ms for s in stats_list]
+    p99s = [s.p99_ms for s in stats_list]
+    b1 = ax.bar(x - w / 2, p50s, w, label="p50 (median)", color="#2563eb")
+    b2 = ax.bar(x + w / 2, p99s, w, label="p99 (tail)", color="#ef4444")
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, h + max(p99s) * 0.015, f"{h:.0f}ms", ha="center", va="bottom", fontsize=8.5)
+    ax.set_xticks(x)
+    ax.set_xticklabels(drivers, rotation=15, ha="right")
+    ax.set_ylim(0, max(p99s) * 1.18 if p99s else 100)
+    ax.set_ylabel("End-to-End Latency (ms)")
+    ax.set_title("Metadata Import Storm (numpy + scipy.linalg SVD): Host VFS vs gVisor Gofer Tax")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def plot_noisy_neighbor(dos_json: Path, out_path: Path) -> bool:
+    setup_style()
+    data = json.loads(dos_json.read_text(encoding="utf-8"))
+    nn = data.get("noisy_neighbor")
+    if not nn:
+        return False
+
+    regimes = [
+        "Clean Baseline\n(no neighbor)",
+        "Noisy Neighbor\n(UNCAPPED)",
+        "Noisy Neighbor\n(cgroup v2: 0.5 vCPU + 64MiB)",
+    ]
+    p50s = [nn["baseline_p50_ms"], nn["uncapped_noisy_p50_ms"], nn["capped_noisy_p50_ms"]]
+    p99s = [nn["baseline_p99_ms"], nn["uncapped_noisy_p99_ms"], nn["capped_noisy_p99_ms"]]
+
+    x = np.arange(len(regimes))
+    w = 0.34
+    fig, ax = plt.subplots(figsize=(9.5, 4.6))
+    b1 = ax.bar(x - w / 2, p50s, w, label="Clean Tenant p50 (ms)", color="#2563eb")
+    b2 = ax.bar(x + w / 2, p99s, w, label="Clean Tenant p99 (ms)", color="#ef4444")
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, h + max(p99s) * 0.018, f"{h:.1f}ms", ha="center", va="bottom", fontsize=8.5)
+    ax.set_xticks(x)
+    ax.set_xticklabels(regimes)
+    ax.set_ylim(0, max(p99s) * 1.2)
+    ax.set_ylabel("Clean Tenant Latency (ms)")
+    ax.set_title(f"Noisy-Neighbor Tail-Latency Containment ({nn['driver']}, c={nn['concurrency']})")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+    return True
 
 
 if __name__ == "__main__":

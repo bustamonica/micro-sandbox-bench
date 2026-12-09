@@ -1,0 +1,229 @@
+{
+  "concurrency": 8,
+  "cpus": 4,
+  "generated_utc": "2026-12-09T00:30:19Z",
+  "reports": [
+    {
+      "driver": "native",
+      "workload": "import-storm",
+      "total_runs": 60,
+      "concurrency": 8,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 60,
+        "success_count": 60,
+        "error_count": 0,
+        "min_ms": 103.168766,
+        "p50_ms": 211.8055825,
+        "p90_ms": 264.358696,
+        "p95_ms": 280.2908642999999,
+        "p99_ms": 334.72212738999997,
+        "p999_ms": 336.20934103900004,
+        "max_ms": 336.374587,
+        "mean_ms": 209.89086498333342,
+        "stddev_ms": 45.82729552161197,
+        "wall_time_sec": 1.613315746,
+        "throughput_rps": 37.19048806705194
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0,
+        "prepare_cow_p99_ms": 0,
+        "spawn_p50_ms": 1.106479,
+        "spawn_p99_ms": 12.242195249999995,
+        "exec_p50_ms": 209.9153435,
+        "exec_p99_ms": 328.2673576899999,
+        "teardown_p50_ms": 0,
+        "teardown_p99_ms": 0
+      },
+      "memory": {
+        "rss_p50_kib": 47428,
+        "rss_p99_kib": 47760.8,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/native_import-storm_c8_n60.jsonl",
+      "started_utc": "2026-12-09T00:30:01Z"
+    },
+    {
+      "driver": "bwrap-seccomp",
+      "workload": "import-storm",
+      "total_runs": 60,
+      "concurrency": 8,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 60,
+        "success_count": 60,
+        "error_count": 0,
+        "min_ms": 122.947633,
+        "p50_ms": 229.7747655,
+        "p90_ms": 292.7538167,
+        "p95_ms": 305.71218415,
+        "p99_ms": 350.81338926,
+        "p999_ms": 352.57608942600007,
+        "max_ms": 352.771945,
+        "mean_ms": 236.46033855,
+        "stddev_ms": 46.959369790074675,
+        "wall_time_sec": 1.8367754870000002,
+        "throughput_rps": 32.66594116954262
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0,
+        "prepare_cow_p99_ms": 0,
+        "spawn_p50_ms": 1.3401364999999998,
+        "spawn_p99_ms": 7.7279222,
+        "exec_p50_ms": 228.76361,
+        "exec_p99_ms": 350.06115535000004,
+        "teardown_p50_ms": 0,
+        "teardown_p99_ms": 0
+      },
+      "memory": {
+        "rss_p50_kib": 9376,
+        "rss_p99_kib": 9760,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/bwrap-seccomp_import-storm_c8_n60.jsonl",
+      "started_utc": "2026-12-09T00:30:03Z"
+    },
+    {
+      "driver": "bwrap-seccomp-cow",
+      "workload": "import-storm",
+      "total_runs": 60,
+      "concurrency": 8,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 60,
+        "success_count": 60,
+        "error_count": 0,
+        "min_ms": 127.899991,
+        "p50_ms": 250.5548345,
+        "p90_ms": 293.28460340000004,
+        "p95_ms": 309.81054435,
+        "p99_ms": 319.98483378000003,
+        "p999_ms": 325.1678493780001,
+        "max_ms": 325.74374,
+        "mean_ms": 241.32963615000006,
+        "stddev_ms": 46.10736209533727,
+        "wall_time_sec": 1.885194683,
+        "throughput_rps": 31.826951635848637
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.0817085,
+        "prepare_cow_p99_ms": 2.980986819999999,
+        "spawn_p50_ms": 1.3665245000000001,
+        "spawn_p99_ms": 7.936781359999998,
+        "exec_p50_ms": 247.7367205,
+        "exec_p99_ms": 308.98449453,
+        "teardown_p50_ms": 0.177398,
+        "teardown_p99_ms": 10.44742171999998
+      },
+      "memory": {
+        "rss_p50_kib": 10784,
+        "rss_p99_kib": 10784,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/bwrap-seccomp-cow_import-storm_c8_n60.jsonl",
+      "started_utc": "2026-12-09T00:30:05Z"
+    },
+    {
+      "driver": "gvisor-systrap",
+      "workload": "import-storm",
+      "total_runs": 60,
+      "concurrency": 8,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 60,
+        "success_count": 60,
+        "error_count": 0,
+        "min_ms": 472.028682,
+        "p50_ms": 796.2840675,
+        "p90_ms": 990.9885941,
+        "p95_ms": 1000.58953165,
+        "p99_ms": 1024.74796517,
+        "p999_ms": 1030.3489728170002,
+        "max_ms": 1030.971307,
+        "mean_ms": 785.3870162833335,
+        "stddev_ms": 140.15445674691665,
+        "wall_time_sec": 6.048707354,
+        "throughput_rps": 9.919474771799317
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.166044,
+        "prepare_cow_p99_ms": 1.8402393099999945,
+        "spawn_p50_ms": 0.5547835,
+        "spawn_p99_ms": 3.459082549999997,
+        "exec_p50_ms": 795.2058695000001,
+        "exec_p99_ms": 1023.53591938,
+        "teardown_p50_ms": 0.15621049999999997,
+        "teardown_p99_ms": 0.4963917999999998
+      },
+      "memory": {
+        "rss_p50_kib": 56992,
+        "rss_p99_kib": 57570.04,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/gvisor-systrap_import-storm_c8_n60.jsonl",
+      "started_utc": "2026-12-09T00:30:08Z"
+    },
+    {
+      "driver": "gvisor-snapshot",
+      "workload": "import-storm",
+      "total_runs": 60,
+      "concurrency": 8,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 60,
+        "success_count": 60,
+        "error_count": 0,
+        "min_ms": 416.483951,
+        "p50_ms": 642.3377985,
+        "p90_ms": 788.9779813,
+        "p95_ms": 835.5282063999999,
+        "p99_ms": 843.53702819,
+        "p999_ms": 846.009395519,
+        "max_ms": 846.284103,
+        "mean_ms": 646.4578778833334,
+        "stddev_ms": 93.8847673709578,
+        "wall_time_sec": 4.990597806,
+        "throughput_rps": 12.022607778143202
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.0129565,
+        "prepare_cow_p99_ms": 0.03388868999999999,
+        "spawn_p50_ms": 79.9171965,
+        "spawn_p99_ms": 126.46109935999999,
+        "exec_p50_ms": 545.883434,
+        "exec_p99_ms": 762.25865288,
+        "teardown_p50_ms": 11.524595,
+        "teardown_p99_ms": 21.893412409999982
+      },
+      "memory": {
+        "rss_p50_kib": 12448,
+        "rss_p99_kib": 12704,
+        "pss_p50_kib": 0,
+        "pss_p99_kib": 0,
+        "private_dirty_p50_kib": 0,
+        "shared_clean_p50_kib": 0,
+        "sampled_runs": 0
+      },
+      "raw_jsonl": "results/raw/gvisor-snapshot_import-storm_c8_n60.jsonl",
+      "started_utc": "2026-12-09T00:30:14Z"
+    }
+  ],
+  "runs": 60,
+  "workload": "import-storm"
+}

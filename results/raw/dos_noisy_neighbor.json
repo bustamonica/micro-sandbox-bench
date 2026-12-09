@@ -1,0 +1,60 @@
+{
+  "generated_utc": "2026-12-09T00:31:35Z",
+  "host_kernel": "6.18.67+",
+  "probes": [
+    {
+      "name": "fork_bomb_pids_max_32",
+      "contained": true,
+      "duration_ms": 41.982047,
+      "exit_code": 0,
+      "detail": "pids.max=32 hit 51 times (forked=29 rejected=51); host unaffected",
+      "cgroup_stats": {
+        "memory_peak_bytes": 29794304,
+        "memory_oom_kills": 0,
+        "memory_oom_events": 0,
+        "pids_max_events": 51,
+        "cpu_throttled_nr": 0,
+        "cpu_throttled_usec": 0,
+        "cpu_usage_usec": 57654
+      }
+    },
+    {
+      "name": "memory_oom_bomb_64mib",
+      "contained": true,
+      "duration_ms": 80.084139,
+      "exit_code": 137,
+      "detail": "cgroup OOM-killed rogue sandbox (oom_kills=1, peak=64.0 MiB, rc=137)",
+      "cgroup_stats": {
+        "memory_peak_bytes": 67108864,
+        "memory_oom_kills": 1,
+        "memory_oom_events": 1,
+        "pids_max_events": 0,
+        "cpu_throttled_nr": 0,
+        "cpu_throttled_usec": 0,
+        "cpu_usage_usec": 77924
+      }
+    }
+  ],
+  "noisy_neighbor": {
+    "driver": "bwrap-seccomp",
+    "concurrency": 8,
+    "runs_per_regime": 80,
+    "baseline_p50_ms": 91.4894575,
+    "baseline_p99_ms": 128.25644675,
+    "uncapped_noisy_p50_ms": 129.2928215,
+    "uncapped_noisy_p99_ms": 187.66382639,
+    "uncapped_p99_inflation_x": 1.4631921524833604,
+    "capped_noisy_p50_ms": 82.8164125,
+    "capped_noisy_p99_ms": 126.13604238999993,
+    "capped_p99_inflation_x": 0.9834674637125008,
+    "noisy_cgroup_stats": {
+      "memory_peak_bytes": 0,
+      "memory_oom_kills": 0,
+      "memory_oom_events": 0,
+      "pids_max_events": 0,
+      "cpu_throttled_nr": 0,
+      "cpu_throttled_usec": 0,
+      "cpu_usage_usec": 0
+    }
+  }
+}

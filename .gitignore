@@ -11,13 +11,20 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Runtime scratch / VM images
+# Runtime scratch / VM images / large regenerable raw traces
 tmp/
 *.ext4
 vmlinux*
 snapshots/
-!results/raw/*.json
-!results/raw/*.jsonl
+results/raw/*.jsonl
+results/raw/perfetto_*.json
+
+# Keep compact summary JSONs and generated charts in git
+!results/raw/analyzed_stats.json
+!results/raw/isolation_matrix.json
+!results/raw/dos_noisy_neighbor.json
+!results/raw/syscall_traces.json
+!results/raw/summary_*.json
 !results/charts/*.png
 !results/charts/*.svg
 

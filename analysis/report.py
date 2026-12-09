@@ -26,9 +26,10 @@ def build_benchmark_report(raw_dir: Path, docs_dir: Path) -> Path:
         except Exception:
             continue
 
-    # Primary high-N runs for python and noop
+    # Primary high-N runs for python, noop, and import-storm
     primary_py: Dict[str, RunStats] = {}
     primary_noop: Dict[str, RunStats] = {}
+    primary_storm: Dict[str, RunStats] = {}
     sweep_pts: Dict[tuple[str, int], RunStats] = {}
 
     for _, s in all_parsed:
@@ -45,9 +46,15 @@ def build_benchmark_report(raw_dir: Path, docs_dir: Path) -> Path:
             cur = primary_noop.get(s.driver)
             if cur is None or s.total_runs > cur.total_runs:
                 primary_noop[s.driver] = s
+        elif s.workload == "import-storm":
+            cur = primary_storm.get(s.driver)
+            if cur is None or s.total_runs > cur.total_runs:
+                primary_storm[s.driver] = s
 
     iso_path = raw_dir / "isolation_matrix.json"
     iso_data = json.loads(iso_path.read_text(encoding="utf-8")) if iso_path.exists() else None
+    dos_path = raw_dir / "dos_noisy_neighbor.json"
+    dos_data = json.loads(dos_path.read_text(encoding="utf-8")) if dos_path.exists() else None
 
     lines: List[str] = [
         "# Micro-Sandbox Cold-Start, Memory & Isolation Benchmark Report",
@@ -188,7 +195,61 @@ def build_benchmark_report(raw_dir: Path, docs_dir: Path) -> Path:
     lines.extend(
         [
             "",
-            "## 6. Firecracker + CoW Snapshot / UFFD Note",
+        ]
+    )
+
+    if primary_storm:
+        lines.extend(
+            [
+                "## 6. Metadata Import-Storm Workload (`numpy` + `scipy.linalg` SVD)",
+                "",
+                "Exposes real-world user-space VFS / Gofer LISAFS IPC amplification when AI-generated Python code imports large C-extension scientific libraries.",
+                "",
+                "![Import Storm Gofer Tax](../results/charts/06_import_storm_gofer_tax.png)",
+                "",
+                "| Driver | Runs | Concurrency | p50 (ms) | p95 (ms) | p99 (ms) | Throughput (RPS) |",
+                "|---|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for s in sort_stats(list(primary_storm.values())):
+            lines.append(
+                f"| `{s.driver}` | {s.success_runs} | {s.concurrency} | "
+                f"**{s.p50_ms:.2f}** | {s.p95_ms:.2f} | **{s.p99_ms:.2f}** | {s.throughput_rps:.1f} |"
+            )
+        lines.append("")
+
+    if dos_data:
+        lines.extend(
+            [
+                "## 7. Cgroup v2 DoS Containment & Noisy-Neighbor Interference",
+                "",
+                "| Adversarial Probe | Status | Duration (ms) | Kernel Enforcement Telemetry |",
+                "|---|---|---:|---|",
+            ]
+        )
+        for p in dos_data.get("probes", []):
+            st = "**CONTAINED**" if p.get("contained") else "ESCAPED"
+            lines.append(f"| `{p['name']}` | {st} | {p['duration_ms']:.1f} | {p['detail']} |")
+
+        nn = dos_data.get("noisy_neighbor")
+        if nn:
+            lines.extend(
+                [
+                    "",
+                    "![Noisy-Neighbor Interference](../results/charts/07_noisy_neighbor_interference.png)",
+                    "",
+                    "| Regime (`" + nn["driver"] + f"`, c={nn['concurrency']}) | Clean p50 (ms) | Clean p99 (ms) | p99 Inflation vs Baseline |",
+                    "|---|---:|---:|---:|",
+                    f"| Clean Baseline (no neighbor) | {nn['baseline_p50_ms']:.2f} | {nn['baseline_p99_ms']:.2f} | 1.00x |",
+                    f"| Adversarial Neighbor (UNCAPPED) | {nn['uncapped_noisy_p50_ms']:.2f} | {nn['uncapped_noisy_p99_ms']:.2f} | **{nn['uncapped_p99_inflation_x']:.2f}x** |",
+                    f"| Adversarial Neighbor (cgroup v2: 0.5 vCPU + 64 MiB) | {nn['capped_noisy_p50_ms']:.2f} | {nn['capped_noisy_p99_ms']:.2f} | **{nn['capped_p99_inflation_x']:.2f}x** |",
+                    "",
+                ]
+            )
+
+    lines.extend(
+        [
+            "## 8. Firecracker + CoW Snapshot / Record-and-Prefetch UFFD Note",
             "",
             "This CI/cloud VM does not expose nested `/dev/kvm`, so `firecracker-cold` and `firecracker-snapshot` "
             "report `UNAVAIL` cleanly rather than fabricating synthetic numbers. The complete Go Firecracker v1.18+ "

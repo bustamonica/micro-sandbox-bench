@@ -59,6 +59,11 @@ type UFFDPager struct {
 	bytesServed atomic.Uint64
 	totalNS     atomic.Int64
 
+	traceMu        sync.Mutex
+	recordTrace    bool
+	faultOffsets   []uint64
+	prefetchedPgs  atomic.Uint64
+
 	stopOnce sync.Once
 	closed   chan struct{}
 }
@@ -201,8 +206,93 @@ func (p *UFFDPager) serveFaults(uffd int, regions []UFFDMemoryRegion) {
 			p.faults.Add(1)
 			p.bytesServed.Add(pageSize)
 			p.totalNS.Add(time.Since(t0).Nanoseconds())
+			if p.recordTrace {
+				p.traceMu.Lock()
+				p.faultOffsets = append(p.faultOffsets, fileOffset)
+				p.traceMu.Unlock()
+			}
 		}
 	}
+}
+
+// EnableFaultRecording captures exact faulting snapshot file offsets so a
+// subsequent restore can prefetch only the hot working set (record-and-prefetch).
+func (p *UFFDPager) EnableFaultRecording(enable bool) {
+	p.traceMu.Lock()
+	p.recordTrace = enable
+	p.traceMu.Unlock()
+}
+
+// RecordedFaultOffsets returns a copy of the ordered faulting file offsets.
+func (p *UFFDPager) RecordedFaultOffsets() []uint64 {
+	p.traceMu.Lock()
+	defer p.traceMu.Unlock()
+	out := make([]uint64, len(p.faultOffsets))
+	copy(out, p.faultOffsets)
+	return out
+}
+
+// PrefetchHotPages issues MADV_WILLNEED over coalesced contiguous runs of
+// previously-recorded faulting page offsets in the shared mmap'd snapshot file,
+// eliminating cold disk I/O stalls on subsequent restores without reading the
+// full 128+ MiB guest RAM image.
+func (p *UFFDPager) PrefetchHotPages(offsets []uint64) (int, error) {
+	if len(p.memData) == 0 || len(offsets) == 0 {
+		return 0, nil
+	}
+	pageSize := uint64(os.Getpagesize())
+	seen := make(map[uint64]struct{}, len(offsets))
+	var valid []uint64
+	for _, off := range offsets {
+		aligned := off & ^(pageSize - 1)
+		if aligned+pageSize > uint64(len(p.memData)) {
+			continue
+		}
+		if _, dup := seen[aligned]; dup {
+			continue
+		}
+		seen[aligned] = struct{}{}
+		valid = append(valid, aligned)
+	}
+	if len(valid) == 0 {
+		return 0, nil
+	}
+
+	// Sort and coalesce contiguous pages into minimal MADV_WILLNEED syscalls.
+	for i := 1; i < len(valid); i++ {
+		for j := i; j > 0 && valid[j] < valid[j-1]; j-- {
+			valid[j], valid[j-1] = valid[j-1], valid[j]
+		}
+	}
+
+	prefetched := 0
+	runStart := valid[0]
+	runLen := pageSize
+	flush := func(start, length uint64) error {
+		slice := p.memData[start : start+length]
+		if err := syscall.Madvise(slice, syscall.MADV_WILLNEED); err != nil {
+			return err
+		}
+		prefetched += int(length / pageSize)
+		return nil
+	}
+
+	for _, off := range valid[1:] {
+		if off == runStart+runLen {
+			runLen += pageSize
+		} else {
+			if err := flush(runStart, runLen); err != nil {
+				return prefetched, err
+			}
+			runStart = off
+			runLen = pageSize
+		}
+	}
+	if err := flush(runStart, runLen); err != nil {
+		return prefetched, err
+	}
+	p.prefetchedPgs.Add(uint64(prefetched))
+	return prefetched, nil
 }
 
 // translateGuestFault maps a faulting host virtual address into its byte offset

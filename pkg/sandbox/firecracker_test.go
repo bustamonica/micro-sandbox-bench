@@ -122,6 +122,16 @@ func TestUFFDGuestFaultTranslationAndPagerStart(t *testing.T) {
 	if st.PageFaults != 0 || st.BytesServed != 0 {
 		t.Fatalf("unexpected initial stats: %+v", st)
 	}
+
+	// Verify coalesced MADV_WILLNEED record-and-prefetch over contiguous + non-contiguous pages.
+	pager.EnableFaultRecording(true)
+	prefetched, err := pager.PrefetchHotPages([]uint64{8192, 0, 4096, 4096, 999999})
+	if err != nil {
+		t.Fatalf("PrefetchHotPages: %v", err)
+	}
+	if prefetched != 3 {
+		t.Fatalf("expected 3 deduplicated in-bounds hot pages prefetched, got %d", prefetched)
+	}
 }
 
 func TestVsockDispatchProtocol(t *testing.T) {
