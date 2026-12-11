@@ -239,11 +239,8 @@ func (d *GVisorDriver) runColdOnce(ctx context.Context, spec RunSpec) RunResult 
 
 	if sampler != nil {
 		res.Memory = sampler.Stop(cmd.ProcessState)
-	} else if cmd.ProcessState != nil {
-		if ru, ok := cmd.ProcessState.SysUsage().(*syscall.Rusage); ok && ru != nil {
-			res.Memory.RusageMaxRSSKiB = ru.Maxrss
-			res.Memory.PeakRSSKiB = ru.Maxrss
-		}
+	} else {
+		metrics.PopulateRusage(&res.Memory, cmd.ProcessState)
 	}
 
 	// Phase 4: Teardown ephemeral bundle + runsc state
@@ -338,11 +335,8 @@ func (d *GVisorDriver) runSnapshotOnce(ctx context.Context, spec RunSpec) RunRes
 
 	if snapSampler != nil {
 		res.Memory = snapSampler.Stop(cmd.ProcessState)
-	} else if cmd.ProcessState != nil {
-		if ru, ok := cmd.ProcessState.SysUsage().(*syscall.Rusage); ok && ru != nil {
-			res.Memory.RusageMaxRSSKiB = ru.Maxrss
-			res.Memory.PeakRSSKiB = ru.Maxrss
-		}
+	} else {
+		metrics.PopulateRusage(&res.Memory, cmd.ProcessState)
 	}
 
 	// Phase 4: Tear down restored container (--force terminates Sentry + Gofer cleanly)

@@ -85,11 +85,8 @@ func (d *NativeDriver) RunOnce(ctx context.Context, spec RunSpec) RunResult {
 
 	if sampler != nil {
 		res.Memory = sampler.Stop(cmd.ProcessState)
-	} else if cmd.ProcessState != nil {
-		if ru, ok := cmd.ProcessState.SysUsage().(*syscall.Rusage); ok && ru != nil {
-			res.Memory.RusageMaxRSSKiB = ru.Maxrss
-			res.Memory.PeakRSSKiB = ru.Maxrss
-		}
+	} else {
+		metrics.PopulateRusage(&res.Memory, cmd.ProcessState)
 	}
 
 	res.Stdout = stdout.String()

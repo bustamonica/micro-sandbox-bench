@@ -25,9 +25,11 @@ import (
 type BwrapDriver struct {
 	enableCoW     bool
 	enableSeccomp bool
+	useCoWPool    bool
 	bpfProg       []byte
 	workDir       string
 	lowerDir      string
+	cowPool       *cow.OverlayPool
 	useSudo       bool
 }
 
@@ -48,7 +50,20 @@ func NewBwrapSeccompDriver(enableCoW bool, workDir string) *BwrapDriver {
 	}
 }
 
+func NewBwrapSeccompCoWPoolDriver(workDir string) *BwrapDriver {
+	return &BwrapDriver{
+		enableCoW:     true,
+		enableSeccomp: true,
+		useCoWPool:    true,
+		workDir:       workDir,
+		useSudo:       os.Geteuid() != 0,
+	}
+}
+
 func (d *BwrapDriver) Name() string {
+	if d.enableSeccomp && d.enableCoW && d.useCoWPool {
+		return "bwrap-seccomp-cow-pool"
+	}
 	if d.enableSeccomp && d.enableCoW {
 		return "bwrap-seccomp-cow"
 	}
@@ -122,10 +137,18 @@ func (d *BwrapDriver) Prepare(_ context.Context) error {
 	if err := os.WriteFile(seed, []byte("immutable-cow-base-layer\n"), 0o644); err != nil {
 		return err
 	}
+	if d.useCoWPool {
+		poolBase := filepath.Join(d.workDir, fmt.Sprintf("bwrap-cow-pool-%d", os.Getpid()))
+		d.cowPool = cow.NewOverlayPool(poolBase, d.lowerDir, d.useSudo, 24, 4)
+	}
 	return nil
 }
 
 func (d *BwrapDriver) Cleanup() error {
+	if d.cowPool != nil {
+		d.cowPool.Close()
+		d.cowPool = nil
+	}
 	if d.lowerDir != "" {
 		return os.RemoveAll(d.lowerDir)
 	}
@@ -152,18 +175,29 @@ func (d *BwrapDriver) RunOnce(ctx context.Context, spec RunSpec) RunResult {
 		defer cancel()
 	}
 
-	// Phase 1: Optional Copy-on-Write overlayfs setup
+	// Phase 1: Optional Copy-on-Write overlayfs setup (pooled or inline)
 	var ovl *cow.OverlayMount
 	if d.enableCoW {
-		base := filepath.Join(d.workDir, "bwrap-cow-runs", spec.RunID)
-		m, err := cow.MountOverlay(base, d.lowerDir, d.useSudo)
-		if err != nil {
-			res.Error = fmt.Sprintf("cow mount: %v", err)
-			res.Phases.TotalNS = time.Since(tStart).Nanoseconds()
-			return res
+		if d.cowPool != nil {
+			m, waitNS, err := d.cowPool.Acquire(runCtx)
+			if err != nil {
+				res.Error = fmt.Sprintf("cow pool acquire: %v", err)
+				res.Phases.TotalNS = time.Since(tStart).Nanoseconds()
+				return res
+			}
+			ovl = m
+			res.Phases.PrepareCoWNS = waitNS
+		} else {
+			base := filepath.Join(d.workDir, "bwrap-cow-runs", spec.RunID)
+			m, err := cow.MountOverlay(base, d.lowerDir, d.useSudo)
+			if err != nil {
+				res.Error = fmt.Sprintf("cow mount: %v", err)
+				res.Phases.TotalNS = time.Since(tStart).Nanoseconds()
+				return res
+			}
+			ovl = m
+			res.Phases.PrepareCoWNS = m.SetupNS
 		}
-		ovl = m
-		res.Phases.PrepareCoWNS = m.SetupNS
 	}
 
 	// Construct tightly-scoped bubblewrap arguments:
@@ -269,18 +303,19 @@ func (d *BwrapDriver) RunOnce(ctx context.Context, spec RunSpec) RunResult {
 
 	if sampler != nil {
 		res.Memory = sampler.Stop(cmd.ProcessState)
-	} else if cmd.ProcessState != nil {
-		if ru, ok := cmd.ProcessState.SysUsage().(*syscall.Rusage); ok && ru != nil {
-			res.Memory.RusageMaxRSSKiB = ru.Maxrss
-			res.Memory.PeakRSSKiB = ru.Maxrss
-		}
+	} else {
+		metrics.PopulateRusage(&res.Memory, cmd.ProcessState)
 	}
 
-	// Phase 4: CoW teardown & dirty byte accounting
+	// Phase 4: CoW teardown & dirty byte accounting (async reaper when pooled)
 	if ovl != nil {
 		res.CoWDirtyBytes = ovl.DirtyBytes()
-		tdNS, _ := ovl.Teardown()
-		res.Phases.TeardownNS = tdNS
+		if d.cowPool != nil {
+			res.Phases.TeardownNS = d.cowPool.Release(ovl)
+		} else {
+			tdNS, _ := ovl.Teardown()
+			res.Phases.TeardownNS = tdNS
+		}
 	}
 
 	res.Stdout = stdout.String()

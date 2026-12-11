@@ -39,3 +39,4 @@ jobs:
           ./bin/sandbox-bench check
           ./bin/sandbox-bench bench --drivers native,bwrap,bwrap-seccomp --workload python --runs 10 --concurrency 2 --warmup 1 --out-dir /tmp/ci-smoke
           ./bin/sandbox-bench isolate --drivers native,bwrap,bwrap-seccomp --out /tmp/ci-smoke/iso.json
+          ./bin/sandbox-bench net-audit --out /tmp/ci-smoke/net_ssrf.json

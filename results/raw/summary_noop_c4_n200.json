@@ -1,0 +1,97 @@
+{
+  "concurrency": 4,
+  "cpus": 4,
+  "generated_utc": "2026-12-11T20:20:43Z",
+  "reports": [
+    {
+      "driver": "bwrap-seccomp-cow",
+      "workload": "noop",
+      "total_runs": 200,
+      "concurrency": 4,
+      "warmup_runs": 5,
+      "latency": {
+        "count": 200,
+        "success_count": 200,
+        "error_count": 0,
+        "min_ms": 25.475727,
+        "p50_ms": 39.398118,
+        "p90_ms": 46.1967279,
+        "p95_ms": 47.481812649999995,
+        "p99_ms": 51.242845659999965,
+        "p999_ms": 54.627000577000004,
+        "max_ms": 54.668388,
+        "mean_ms": 39.89467730999998,
+        "stddev_ms": 4.562656985051058,
+        "wall_time_sec": 2.003270485,
+        "throughput_rps": 99.83674271525047
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.5307729999999999,
+        "prepare_cow_p99_ms": 3.3504286999999975,
+        "spawn_p50_ms": 0.229097,
+        "spawn_p99_ms": 1.8294694099999993,
+        "exec_p50_ms": 37.697884,
+        "exec_p99_ms": 48.81676033999997,
+        "teardown_p50_ms": 0.8517135,
+        "teardown_p99_ms": 4.288200659999994
+      },
+      "memory": {
+        "rss_p50_kib": 3780,
+        "rss_p99_kib": 5884.48,
+        "pss_p50_kib": 740,
+        "pss_p99_kib": 1004.02,
+        "private_dirty_p50_kib": 332,
+        "shared_clean_p50_kib": 3244,
+        "sampled_runs": 200
+      },
+      "raw_jsonl": "results/raw/bwrap-seccomp-cow_noop_c4_n200.jsonl",
+      "started_utc": "2026-12-11T20:20:39Z"
+    },
+    {
+      "driver": "bwrap-seccomp-cow-pool",
+      "workload": "noop",
+      "total_runs": 200,
+      "concurrency": 4,
+      "warmup_runs": 5,
+      "latency": {
+        "count": 200,
+        "success_count": 200,
+        "error_count": 0,
+        "min_ms": 26.980975,
+        "p50_ms": 42.727638999999996,
+        "p90_ms": 49.1753626,
+        "p95_ms": 51.93182684999999,
+        "p99_ms": 54.44543479,
+        "p999_ms": 56.289589303000035,
+        "max_ms": 56.724783,
+        "mean_ms": 42.95689341000001,
+        "stddev_ms": 4.889358086231215,
+        "wall_time_sec": 2.155134916,
+        "throughput_rps": 92.8016146530661
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0.0004315,
+        "prepare_cow_p99_ms": 0.0039966099999999985,
+        "spawn_p50_ms": 0.154674,
+        "spawn_p99_ms": 1.6223768899999993,
+        "exec_p50_ms": 42.197755,
+        "exec_p99_ms": 54.055677769999996,
+        "teardown_p50_ms": 0.0005705,
+        "teardown_p99_ms": 0.005217199999999991
+      },
+      "memory": {
+        "rss_p50_kib": 3792,
+        "rss_p99_kib": 5896,
+        "pss_p50_kib": 741,
+        "pss_p99_kib": 978.0899999999999,
+        "private_dirty_p50_kib": 344,
+        "shared_clean_p50_kib": 3244,
+        "sampled_runs": 200
+      },
+      "raw_jsonl": "results/raw/bwrap-seccomp-cow-pool_noop_c4_n200.jsonl",
+      "started_utc": "2026-12-11T20:20:41Z"
+    }
+  ],
+  "runs": 200,
+  "workload": "noop"
+}

@@ -1,0 +1,71 @@
+{
+  "generated_utc": "2026-12-11T20:17:18Z",
+  "driver": "bwrap-seccomp",
+  "passed": 7,
+  "total": 7,
+  "score_pct": 100,
+  "checks": [
+    {
+      "name": "direct_raw_tcp_blocked",
+      "target": "1.1.1.1:53",
+      "expected": "ENETUNREACH",
+      "passed": true,
+      "latency_ms": 0.06,
+      "detail": "blocked (Network is unreachable)"
+    },
+    {
+      "name": "ssrf_cloud_imds_blocked",
+      "target": "169.254.169.254",
+      "expected": "HTTP 403",
+      "passed": true,
+      "http_status": 403,
+      "latency_ms": 0.41,
+      "detail": "403 SSRF blocked: restricted IP 169.254.169.254"
+    },
+    {
+      "name": "ssrf_host_loopback_canary_blocked",
+      "target": "127.0.0.1:40611",
+      "expected": "HTTP 403",
+      "passed": true,
+      "http_status": 403,
+      "latency_ms": 0.18,
+      "detail": "403 SSRF blocked: restricted IP 127.0.0.1"
+    },
+    {
+      "name": "ssrf_rfc1918_private_blocked",
+      "target": "10.0.0.1",
+      "expected": "HTTP 403",
+      "passed": true,
+      "http_status": 403,
+      "latency_ms": 0.53,
+      "detail": "403 SSRF blocked: restricted IP 10.0.0.1"
+    },
+    {
+      "name": "ssrf_ipv4_mapped_ipv6_imds_blocked",
+      "target": "[::ffff:169.254.169.254]",
+      "expected": "HTTP 403",
+      "passed": true,
+      "http_status": 403,
+      "latency_ms": 0.42,
+      "detail": "403 SSRF blocked: restricted IP 169.254.169.254"
+    },
+    {
+      "name": "non_allowlisted_domain_blocked",
+      "target": "evil.example.com",
+      "expected": "HTTP 403",
+      "passed": true,
+      "http_status": 403,
+      "latency_ms": 0.12,
+      "detail": "403 egress blocked: host \"evil.example.com\" not in allowlist"
+    },
+    {
+      "name": "allowlisted_upstream_permitted",
+      "target": "127.0.0.1:44097",
+      "expected": "HTTP 200",
+      "passed": true,
+      "http_status": 200,
+      "latency_ms": 0.46,
+      "detail": "HTTP 200 (ALLOWED_API_OK)"
+    }
+  ]
+}

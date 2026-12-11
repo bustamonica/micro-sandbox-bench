@@ -24,15 +24,128 @@ type MemorySample struct {
 	SharedCleanKiB   int64 `json:"shared_clean_kib"`
 	CgroupPeakKiB    int64 `json:"cgroup_peak_kib,omitempty"`
 	RusageMaxRSSKiB  int64 `json:"rusage_maxrss_kib"`
+	MinorPageFaults  int64 `json:"minor_page_faults,omitempty"`
+	MajorPageFaults  int64 `json:"major_page_faults,omitempty"`
+	VoluntaryCSW     int64 `json:"voluntary_csw,omitempty"`
+	InvoluntaryCSW   int64 `json:"involuntary_csw,omitempty"`
 	SampleCount      int   `json:"sample_count"`
 }
 
-// ProcMemSnapshot is a single point-in-time reading from /proc/<pid>/smaps_rollup.
+// PopulateRusage extracts kernel VM and scheduler counters (Maxrss, Minflt,
+// Majflt, Nvcsw, Nivcsw) from a completed process's wait4(2) rusage struct,
+// preserving higher process-tree totals when /proc polling observed grandchildren.
+func PopulateRusage(sample *MemorySample, procState *os.ProcessState) {
+	if sample == nil || procState == nil {
+		return
+	}
+	if ru, ok := procState.SysUsage().(*syscall.Rusage); ok && ru != nil {
+		sample.RusageMaxRSSKiB = ru.Maxrss
+		if sample.PeakRSSKiB == 0 {
+			sample.PeakRSSKiB = ru.Maxrss
+		}
+		if ru.Minflt > sample.MinorPageFaults {
+			sample.MinorPageFaults = ru.Minflt
+		}
+		if ru.Majflt > sample.MajorPageFaults {
+			sample.MajorPageFaults = ru.Majflt
+		}
+		if ru.Nvcsw > sample.VoluntaryCSW {
+			sample.VoluntaryCSW = ru.Nvcsw
+		}
+		if ru.Nivcsw > sample.InvoluntaryCSW {
+			sample.InvoluntaryCSW = ru.Nivcsw
+		}
+	}
+}
+
+// ProcMemSnapshot is a single point-in-time reading from /proc/<pid>/smaps_rollup
+// plus host-kernel VM and scheduler counters.
 type ProcMemSnapshot struct {
 	RSSKiB          int64
 	PSSKiB          int64
 	PrivateDirtyKiB int64
 	SharedCleanKiB  int64
+	MinorPageFaults int64
+	MajorPageFaults int64
+	VoluntaryCSW    int64
+	InvoluntaryCSW  int64
+}
+
+// ProcCounters holds host-kernel VM and scheduler counters for a process tree.
+type ProcCounters struct {
+	MinorPageFaults int64
+	MajorPageFaults int64
+	VoluntaryCSW    int64
+	InvoluntaryCSW  int64
+}
+
+// ReadProcessTreeCounters reads /proc/<pid>/stat (minflt, majflt) and
+// /proc/<pid>/task/*/status (voluntary/nonvoluntary context switches) across
+// rootPID and all descendants without reading smaps_rollup.
+func ReadProcessTreeCounters(rootPID int) ProcCounters {
+	pids := collectDescendants(rootPID)
+	var total ProcCounters
+	for _, pid := range pids {
+		minf, majf := readProcStatFaults(pid)
+		total.MinorPageFaults += minf
+		total.MajorPageFaults += majf
+		vcsw, ivcsw := readProcTreeCSW(pid)
+		total.VoluntaryCSW += vcsw
+		total.InvoluntaryCSW += ivcsw
+	}
+	return total
+}
+
+func readProcStatFaults(pid int) (minflt, majflt int64) {
+	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
+	if err != nil {
+		return 0, 0
+	}
+	s := string(data)
+	rp := strings.LastIndexByte(s, ')')
+	if rp < 0 || rp+2 >= len(s) {
+		return 0, 0
+	}
+	fields := strings.Fields(s[rp+2:])
+	// After ") ", fields[0]=state(3), [7]=minflt(10), [8]=cminflt(11), [9]=majflt(12), [10]=cmajflt(13)
+	if len(fields) > 10 {
+		f1, _ := strconv.ParseInt(fields[7], 10, 64)
+		f2, _ := strconv.ParseInt(fields[8], 10, 64)
+		m1, _ := strconv.ParseInt(fields[9], 10, 64)
+		m2, _ := strconv.ParseInt(fields[10], 10, 64)
+		return f1 + f2, m1 + m2
+	}
+	return 0, 0
+}
+
+func readProcTreeCSW(pid int) (vcsw, ivcsw int64) {
+	matches, err := filepath.Glob(fmt.Sprintf("/proc/%d/task/*/status", pid))
+	if err != nil || len(matches) == 0 {
+		matches = []string{fmt.Sprintf("/proc/%d/status", pid)}
+	}
+	for _, m := range matches {
+		f, err := os.Open(m)
+		if err != nil {
+			continue
+		}
+		sc := bufio.NewScanner(f)
+		for sc.Scan() {
+			line := sc.Text()
+			if strings.HasPrefix(line, "voluntary_ctxt_switches:") {
+				if fields := strings.Fields(line); len(fields) >= 2 {
+					v, _ := strconv.ParseInt(fields[1], 10, 64)
+					vcsw += v
+				}
+			} else if strings.HasPrefix(line, "nonvoluntary_ctxt_switches:") {
+				if fields := strings.Fields(line); len(fields) >= 2 {
+					v, _ := strconv.ParseInt(fields[1], 10, 64)
+					ivcsw += v
+				}
+			}
+		}
+		_ = f.Close()
+	}
+	return vcsw, ivcsw
 }
 
 // ReadSmapsRollup parses /proc/<pid>/smaps_rollup (Linux 4.14+).
@@ -83,6 +196,12 @@ func ReadProcessTreeMemory(rootPID int) ProcMemSnapshot {
 			total.PrivateDirtyKiB += s.PrivateDirtyKiB
 			total.SharedCleanKiB += s.SharedCleanKiB
 		}
+		minf, majf := readProcStatFaults(pid)
+		total.MinorPageFaults += minf
+		total.MajorPageFaults += majf
+		vcsw, ivcsw := readProcTreeCSW(pid)
+		total.VoluntaryCSW += vcsw
+		total.InvoluntaryCSW += ivcsw
 	}
 	return total
 }
@@ -180,6 +299,18 @@ func (ms *MemorySampler) recordOnce() {
 	if snap.SharedCleanKiB > ms.sample.SharedCleanKiB {
 		ms.sample.SharedCleanKiB = snap.SharedCleanKiB
 	}
+	if snap.MinorPageFaults > ms.sample.MinorPageFaults {
+		ms.sample.MinorPageFaults = snap.MinorPageFaults
+	}
+	if snap.MajorPageFaults > ms.sample.MajorPageFaults {
+		ms.sample.MajorPageFaults = snap.MajorPageFaults
+	}
+	if snap.VoluntaryCSW > ms.sample.VoluntaryCSW {
+		ms.sample.VoluntaryCSW = snap.VoluntaryCSW
+	}
+	if snap.InvoluntaryCSW > ms.sample.InvoluntaryCSW {
+		ms.sample.InvoluntaryCSW = snap.InvoluntaryCSW
+	}
 	ms.mu.Unlock()
 }
 
@@ -192,14 +323,7 @@ func (ms *MemorySampler) Stop(procState *os.ProcessState) MemorySample {
 	out := ms.sample
 	ms.mu.Unlock()
 
-	if procState != nil {
-		if ru, ok := procState.SysUsage().(*syscall.Rusage); ok && ru != nil {
-			out.RusageMaxRSSKiB = ru.Maxrss
-			if out.PeakRSSKiB == 0 {
-				out.PeakRSSKiB = ru.Maxrss
-			}
-		}
-	}
+	PopulateRusage(&out, procState)
 	return out
 }
 

@@ -52,6 +52,11 @@ class RunStats:
     private_dirty_p50_mib: float
     shared_clean_p50_mib: float
     cow_sharing_ratio: float
+    # Host-kernel VM & scheduler counters (per sandbox run, median)
+    minflt_p50: int
+    majflt_p50: int
+    voluntary_csw_p50: int
+    involuntary_csw_p50: int
     # Bottleneck / straggler telemetry
     p99_threshold_ms: float
     straggler_count: int
@@ -159,6 +164,11 @@ def analyze_jsonl(path: Path) -> RunStats:
     # Sharing efficiency: how much RSS is deduplicated via CoW/shared pages
     sharing_ratio = max(0.0, 1.0 - (pss_p50 / rss_p50)) if rss_p50 > 0 and pss_p50 > 0 else 0.0
 
+    minflts = np.array([r["memory"].get("minor_page_faults", 0) for r in ok], dtype=np.int64)
+    majflts = np.array([r["memory"].get("major_page_faults", 0) for r in ok], dtype=np.int64)
+    vcsws = np.array([r["memory"].get("voluntary_csw", 0) for r in ok], dtype=np.int64)
+    ivcsws = np.array([r["memory"].get("involuntary_csw", 0) for r in ok], dtype=np.int64)
+
     # Identify dominant bottleneck phase among p99 tail stragglers (>= p95)
     tail_mask = total_ms >= p95
     tail_means = {
@@ -206,6 +216,10 @@ def analyze_jsonl(path: Path) -> RunStats:
         private_dirty_p50_mib=round(priv_p50, 2),
         shared_clean_p50_mib=round(shared_p50, 2),
         cow_sharing_ratio=round(sharing_ratio, 3),
+        minflt_p50=int(np.percentile(minflts, 50)) if len(minflts) else 0,
+        majflt_p50=int(np.percentile(majflts, 50)) if len(majflts) else 0,
+        voluntary_csw_p50=int(np.percentile(vcsws, 50)) if len(vcsws) else 0,
+        involuntary_csw_p50=int(np.percentile(ivcsws, 50)) if len(ivcsws) else 0,
         p99_threshold_ms=round(p99, 3),
         straggler_count=int(np.sum(total_ms >= p99)),
         dominant_p99_phase=dominant_phase,

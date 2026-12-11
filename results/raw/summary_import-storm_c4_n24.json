@@ -1,0 +1,53 @@
+{
+  "concurrency": 4,
+  "cpus": 4,
+  "generated_utc": "2026-12-11T20:21:24Z",
+  "reports": [
+    {
+      "driver": "gvisor-warm-pool",
+      "workload": "import-storm",
+      "total_runs": 24,
+      "concurrency": 4,
+      "warmup_runs": 2,
+      "latency": {
+        "count": 24,
+        "success_count": 24,
+        "error_count": 0,
+        "min_ms": 219.889363,
+        "p50_ms": 382.8353095,
+        "p90_ms": 488.69202959999996,
+        "p95_ms": 493.37778970000005,
+        "p99_ms": 564.3615422699999,
+        "p999_ms": 583.3283418270003,
+        "max_ms": 585.435764,
+        "mean_ms": 387.02105883333337,
+        "stddev_ms": 77.63325696216907,
+        "wall_time_sec": 2.466574076,
+        "throughput_rps": 9.730094965937687
+      },
+      "phases": {
+        "prepare_cow_p50_ms": 0,
+        "prepare_cow_p99_ms": 0,
+        "spawn_p50_ms": 0.0033355,
+        "spawn_p99_ms": 0.054499239999999984,
+        "exec_p50_ms": 382.8102445,
+        "exec_p99_ms": 564.11535949,
+        "teardown_p50_ms": 0.0241575,
+        "teardown_p99_ms": 4.0024228299999995
+      },
+      "memory": {
+        "rss_p50_kib": 177522,
+        "rss_p99_kib": 179251.80000000002,
+        "pss_p50_kib": 65464.5,
+        "pss_p99_kib": 78553.35,
+        "private_dirty_p50_kib": 31174,
+        "shared_clean_p50_kib": 99842,
+        "sampled_runs": 24
+      },
+      "raw_jsonl": "results/raw/gvisor-warm-pool_import-storm_c4_n24.jsonl",
+      "started_utc": "2026-12-11T20:21:21Z"
+    }
+  ],
+  "runs": 24,
+  "workload": "import-storm"
+}

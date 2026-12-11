@@ -101,8 +101,10 @@ func NewDefaultRegistry(workDir string) *Registry {
 		NewBwrapSeccompDriver(false, workDir),
 		NewBwrapDriver(true, workDir),
 		NewBwrapSeccompDriver(true, workDir),
+		NewBwrapSeccompCoWPoolDriver(workDir),
 		NewGVisorDriver(GVisorModeCold, workDir),
 		NewGVisorDriver(GVisorModeSnapshot, workDir),
+		NewGVisorWarmPoolDriver(workDir, 32, 4),
 		NewFirecrackerDriver(FirecrackerConfig{Mode: FCModeCold, WorkDir: workDir}),
 		NewFirecrackerDriver(FirecrackerConfig{Mode: FCModeSnapshot, WorkDir: workDir, EnableUFFD: true}),
 	}
@@ -127,8 +129,10 @@ func (r *Registry) Names() []string {
 		"bwrap-seccomp",
 		"bwrap-cow",
 		"bwrap-seccomp-cow",
+		"bwrap-seccomp-cow-pool",
 		"gvisor-systrap",
 		"gvisor-snapshot",
+		"gvisor-warm-pool",
 		"firecracker-cold",
 		"firecracker-snapshot",
 	}

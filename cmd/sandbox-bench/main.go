@@ -33,6 +33,8 @@ func main() {
 		runIsolate(os.Args[2:])
 	case "dos":
 		runDoS(os.Args[2:])
+	case "net-audit":
+		runNetAudit(os.Args[2:])
 	case "trace":
 		runTrace(os.Args[2:])
 	default:
@@ -54,6 +56,7 @@ Usage:
                         [--out results/raw/isolation_matrix.json]
   sandbox-bench dos     [--workload-script workloads/python_compute.py]
                         [--out results/raw/dos_noisy_neighbor.json]
+  sandbox-bench net-audit [--out results/raw/net_ssrf_audit.json]
   sandbox-bench trace   [--from-jsonl FILE --out-trace FILE]
                         [--syscalls --out-syscalls results/raw/syscall_traces.json]
 `)
@@ -273,6 +276,35 @@ func runDoS(args []string) {
 			nn.CappedNoisyP50MS, nn.CappedNoisyP99MS, nn.CappedP99Inflation, nn.NoisyCgroupStats.CPUThrottledNr)
 	}
 	fmt.Printf("\nWrote DoS report -> %s\n", *outPath)
+}
+
+func runNetAudit(args []string) {
+	fs := flag.NewFlagSet("net-audit", flag.ExitOnError)
+	workDir := fs.String("work-dir", "/tmp/micro-sandbox-bench", "temporary workspace directory")
+	outPath := fs.String("out", "results/raw/net_ssrf_audit.json", "output JSON path")
+	_ = fs.Parse(args)
+
+	report, err := isolation.RunNetAudit(context.Background(), *workDir)
+	if err != nil {
+		fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(*outPath), 0o755); err != nil {
+		fatal(err)
+	}
+	data, _ := json.MarshalIndent(report, "", "  ")
+	if err := os.WriteFile(*outPath, data, 0o644); err != nil {
+		fatal(err)
+	}
+
+	fmt.Printf("UDS Egress Proxy & SSRF Containment Audit (%s)\n\n", report.Driver)
+	for _, c := range report.Checks {
+		status := "PASS"
+		if !c.Passed {
+			status = "FAIL"
+		}
+		fmt.Printf("  %-36s %-6s (%.2fms) — %s\n", c.Name, status, c.LatencyMS, c.Detail)
+	}
+	fmt.Printf("\nScore: %d/%d (%.1f%%) -> %s\n", report.Passed, report.Total, report.ScorePct, *outPath)
 }
 
 func runTrace(args []string) {

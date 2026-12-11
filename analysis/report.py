@@ -55,6 +55,15 @@ def build_benchmark_report(raw_dir: Path, docs_dir: Path) -> Path:
     iso_data = json.loads(iso_path.read_text(encoding="utf-8")) if iso_path.exists() else None
     dos_path = raw_dir / "dos_noisy_neighbor.json"
     dos_data = json.loads(dos_path.read_text(encoding="utf-8")) if dos_path.exists() else None
+    net_path = raw_dir / "net_ssrf_audit.json"
+    net_data = json.loads(net_path.read_text(encoding="utf-8")) if net_path.exists() else None
+
+    c4_counters: Dict[str, RunStats] = {}
+    for _, s in all_parsed:
+        if s.workload == "python" and s.concurrency == 4 and s.minflt_p50 > 0:
+            cur = c4_counters.get(s.driver)
+            if cur is None or s.total_runs >= cur.total_runs:
+                c4_counters[s.driver] = s
 
     lines: List[str] = [
         "# Micro-Sandbox Cold-Start, Memory & Isolation Benchmark Report",
@@ -247,9 +256,49 @@ def build_benchmark_report(raw_dir: Path, docs_dir: Path) -> Path:
                 ]
             )
 
+    if c4_counters:
+        lines.extend(
+            [
+                "## 8. Single-Use Pre-Warmed gVisor Pool, CoW Pool Anatomy & Kernel VM/Scheduler Counters",
+                "",
+                "Apples-to-apples `c=4` sweep across all 8 runnable drivers capturing host-kernel process-tree minor page faults (`/proc/<pid>/stat`) and voluntary/involuntary context switches (`/proc/<pid>/task/*/status`).",
+                "",
+                "![Warm Pool & CoW Pool Analysis](../results/charts/08_warm_pool_and_cow_pool.png)",
+                "",
+                "![Kernel Faults and Context Switches](../results/charts/09_kernel_faults_ctx_switches.png)",
+                "",
+                "| Driver (`c=4`, `python`) | p50 (ms) | p99 (ms) | Minor Faults | Voluntary CSW | Involuntary CSW | Total CSW | PSS p50 (MiB) |",
+                "|---|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for s in sort_stats(list(c4_counters.values())):
+            tot_csw = s.voluntary_csw_p50 + s.involuntary_csw_p50
+            lines.append(
+                f"| `{s.driver}` | **{s.p50_ms:.2f}** | **{s.p99_ms:.2f}** | "
+                f"{s.minflt_p50:,} | {s.voluntary_csw_p50:,} | {s.involuntary_csw_p50:,} | "
+                f"**{tot_csw:,}** | {s.pss_p50_mib:.1f} |"
+            )
+        lines.append("")
+
+    if net_data:
+        lines.extend(
+            [
+                "## 9. DNS-Rebinding-Safe UDS Egress Proxy & SSRF Containment Audit",
+                "",
+                f"Sandboxed processes run with zero network interfaces (`--unshare-net`) and communicate exclusively over a host-managed Unix domain socket (`egress.sock`) enforcing domain allowlisting and dial-time `net.Dialer.Control` IP validation (**{net_data['passed']}/{net_data['total']} = {net_data['score_pct']:.1f}%**).",
+                "",
+                "| Network / SSRF Vector | Result | Latency (ms) | Observed Enforcement |",
+                "|---|---|---:|---|",
+            ]
+        )
+        for c in net_data.get("checks", []):
+            st = "**PASS**" if c.get("passed") else "FAIL"
+            lines.append(f"| `{c['name']}` | {st} | {c['latency_ms']:.2f} | {c['detail']} |")
+        lines.append("")
+
     lines.extend(
         [
-            "## 8. Firecracker + CoW Snapshot / Record-and-Prefetch UFFD Note",
+            "## 10. Firecracker + CoW Snapshot / Record-and-Prefetch UFFD Note",
             "",
             "This CI/cloud VM does not expose nested `/dev/kvm`, so `firecracker-cold` and `firecracker-snapshot` "
             "report `UNAVAIL` cleanly rather than fabricating synthetic numbers. The complete Go Firecracker v1.18+ "

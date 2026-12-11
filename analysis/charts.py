@@ -21,8 +21,10 @@ DRIVER_ORDER = [
     "bwrap-seccomp",
     "bwrap-cow",
     "bwrap-seccomp-cow",
+    "bwrap-seccomp-cow-pool",
     "gvisor-systrap",
     "gvisor-snapshot",
+    "gvisor-warm-pool",
     "firecracker-cold",
     "firecracker-snapshot",
 ]
@@ -33,8 +35,10 @@ DRIVER_COLORS = {
     "bwrap-seccomp": "#1d4ed8",
     "bwrap-cow": "#0891b2",
     "bwrap-seccomp-cow": "#0e7490",
+    "bwrap-seccomp-cow-pool": "#0284c7",
     "gvisor-systrap": "#d97706",
     "gvisor-snapshot": "#059669",
+    "gvisor-warm-pool": "#10b981",
     "firecracker-cold": "#dc2626",
     "firecracker-snapshot": "#7c3aed",
 }
@@ -354,7 +358,134 @@ def generate_all_charts(raw_dir: Path, charts_dir: Path) -> List[Path]:
         if plot_noisy_neighbor(dos_json, out7):
             generated.append(out7)
 
+    # 6. v3 Warm-pool speedup & CoW mount-pool negative-result anatomy
+    c4_stats: Dict[str, RunStats] = {}
+    c16_cow: Dict[str, RunStats] = {}
+    for _, s in parsed:
+        if s.workload == "python" and s.concurrency == 4 and s.minflt_p50 > 0:
+            cur = c4_stats.get(s.driver)
+            if cur is None or s.total_runs >= cur.total_runs:
+                c4_stats[s.driver] = s
+        if s.workload == "python" and s.concurrency == 16 and s.driver in ("bwrap-seccomp-cow", "bwrap-seccomp-cow-pool"):
+            cur = c16_cow.get(s.driver)
+            if cur is None or s.total_runs >= cur.total_runs:
+                c16_cow[s.driver] = s
+
+    if c4_stats and "gvisor-warm-pool" in c4_stats:
+        out8 = charts_dir / "08_warm_pool_and_cow_pool.png"
+        plot_warm_pool_and_cow_pool(c4_stats, c16_cow, out8)
+        generated.append(out8)
+
+        out9 = charts_dir / "09_kernel_faults_ctx_switches.png"
+        plot_kernel_counters(c4_stats, out9)
+        generated.append(out9)
+
     return generated
+
+
+def plot_warm_pool_and_cow_pool(
+    c4_stats: Dict[str, RunStats],
+    c16_cow: Dict[str, RunStats],
+    out_path: Path,
+) -> None:
+    setup_style()
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.2))
+
+    # Left: Single-use gVisor warm pool vs cold gVisor, snapshot, bwrap-seccomp, native (c=4)
+    focus = [d for d in ["gvisor-warm-pool", "native", "bwrap-seccomp", "gvisor-snapshot", "gvisor-systrap"] if d in c4_stats]
+    x = np.arange(len(focus))
+    w = 0.36
+    p50s = [c4_stats[d].p50_ms for d in focus]
+    p99s = [c4_stats[d].p99_ms for d in focus]
+    b1 = ax1.bar(x - w / 2, p50s, w, label="p50 (median)", color="#10b981")
+    b2 = ax1.bar(x + w / 2, p99s, w, label="p99 (tail)", color="#f59e0b")
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + max(p99s) * 0.015, f"{h:.1f}ms", ha="center", va="bottom", fontsize=8.5)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(focus, rotation=16, ha="right")
+    ax1.set_ylim(0, max(p99s) * 1.2)
+    ax1.set_ylabel("End-to-End Latency (ms)")
+    ax1.set_title("Single-Use gVisor Warm Pool vs Cold/Snapshot (c=4, 12/12 Isolation)")
+    ax1.legend(loc="upper left")
+
+    # Right: CoW mount-pool phase shift at c=16, n=1000 (namespace_sem contention finding)
+    cow_order = [d for d in ["bwrap-seccomp-cow", "bwrap-seccomp-cow-pool"] if d in c16_cow]
+    if len(cow_order) == 2:
+        cx = np.arange(len(cow_order))
+        labels = ["Inline CoW\n(bwrap-seccomp-cow)", "Async CoW Pool\n(bwrap-seccomp-cow-pool)"]
+        prep = np.array([c16_cow[d].prep_p99_ms for d in cow_order])
+        tear = np.array([c16_cow[d].teardown_p99_ms for d in cow_order])
+        ex = np.array([c16_cow[d].exec_p99_ms for d in cow_order])
+
+        ax2.bar(cx, prep, width=0.45, label="prepare_cow p99 (overlayfs mount)", color="#0284c7")
+        ax2.bar(cx, tear, width=0.45, bottom=prep, label="teardown p99 (umount2 + rm)", color="#ef4444")
+        ax2.bar(cx, ex, width=0.45, bottom=prep + tear, label="exec p99 (bwrap + python)", color="#64748b")
+        for i, d in enumerate(cow_order):
+            cow_sum = prep[i] + tear[i]
+            tot = prep[i] + tear[i] + ex[i]
+            ax2.text(
+                i,
+                tot + 12,
+                f"CoW p99: {cow_sum:.3f}ms\nExec p99: {ex[i]:.1f}ms",
+                ha="center",
+                va="bottom",
+                fontsize=8.5,
+                fontweight="bold",
+            )
+        ax2.set_xticks(cx)
+        ax2.set_xticklabels(labels)
+        ax2.set_ylim(0, max(prep + tear + ex) * 1.24)
+        ax2.set_ylabel("Phase p99 Latency (ms)")
+        ax2.set_title("Async CoW Pool (c=16, n=1,000): VFS namespace_sem Shift")
+        ax2.legend(loc="lower right", fontsize=8.5)
+    else:
+        ax2.text(0.5, 0.5, "c=16 CoW pool data unavailable", ha="center", va="center")
+        ax2.axis("off")
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def plot_kernel_counters(c4_stats: Dict[str, RunStats], out_path: Path) -> None:
+    setup_style()
+    drivers = sort_drivers(list(c4_stats.keys()))
+    x = np.arange(len(drivers))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.0))
+
+    # Left: Minor page faults per sandbox run
+    minflts = [c4_stats[d].minflt_p50 for d in drivers]
+    colors = [DRIVER_COLORS.get(d, "#334155") for d in drivers]
+    bars = ax1.bar(x, minflts, width=0.58, color=colors)
+    for bar, v in zip(bars, minflts):
+        ax1.text(bar.get_x() + bar.get_width() / 2, v + max(minflts) * 0.015, f"{v:,}", ha="center", va="bottom", fontsize=8.5)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(drivers, rotation=22, ha="right")
+    ax1.set_ylim(0, max(minflts) * 1.18 if minflts else 100)
+    ax1.set_ylabel("Median Minor Page Faults / Run")
+    ax1.set_title("Host-Kernel Minor Page Faults per Sandbox Run (c=4)")
+
+    # Right: Stacked voluntary + involuntary host context switches per sandbox run
+    vcsw = np.array([c4_stats[d].voluntary_csw_p50 for d in drivers])
+    ivcsw = np.array([c4_stats[d].involuntary_csw_p50 for d in drivers])
+    ax2.bar(x, vcsw, width=0.58, label="Voluntary CSW (I/O / futex / Gofer IPC)", color="#2563eb")
+    ax2.bar(x, ivcsw, width=0.58, bottom=vcsw, label="Involuntary CSW (scheduler preemption)", color="#ef4444")
+    totals = vcsw + ivcsw
+    for i, t in enumerate(totals):
+        ax2.text(i, t + max(totals) * 0.015, f"{t:,}", ha="center", va="bottom", fontsize=8.5)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(drivers, rotation=22, ha="right")
+    ax2.set_ylim(0, max(totals) * 1.18 if len(totals) else 100)
+    ax2.set_ylabel("Median Host Context Switches / Run")
+    ax2.set_title("Host-Kernel Scheduler Context Switches per Sandbox Run (c=4)")
+    ax2.legend(loc="upper left", fontsize=8.5)
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
 
 
 def plot_import_storm(stats_list: List[RunStats], out_path: Path) -> None:
